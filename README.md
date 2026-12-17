@@ -1,6 +1,6 @@
 # Hold to Sprint
 
-A client-side Fabric mod for Minecraft 26.4. Hold **W** and you start sprinting automatically after a delay you choose.
+A client-side Fabric mod for Minecraft **26.3 and 26.4**. Hold **W** and you start sprinting automatically after a delay you choose.
 
 ## Features
 - Configurable delay before sprinting starts (0 to 10 seconds, 0.5 s steps; default 3 s)
@@ -12,24 +12,26 @@ A client-side Fabric mod for Minecraft 26.4. Hold **W** and you start sprinting 
 
 Settings are stored in `config/holdtosprint.properties`.
 
-## Requirements
-- Minecraft 26.4
-- Fabric Loader 0.20.1+
-- Fabric API 0.169.2+26.4
-- Java 25+
+## Supported versions
+
+| Minecraft | Fabric Loader | Fabric API | Loom |
+|---|---:|---:|---:|
+| 26.3 | 0.19.5+ | 0.169.4+26.3 | 1.17-SNAPSHOT |
+| 26.4 | 0.20.1+ | 0.169.2+26.4 | 1.19-SNAPSHOT |
+
+The build workflow compiles each supported Minecraft version independently and publishes a separate JAR artifact for each.
 
 ## Building
-On Windows:
-```bat
-gradlew.bat build
-```
 
-On macOS/Linux:
+The default local build targets Minecraft 26.4. To build Minecraft 26.3, override the version properties:
+
 ```sh
-./gradlew build
+./gradlew -Pminecraft_version=26.3 -Ploader_version=0.19.5 -Ploom_version=1.17-SNAPSHOT -Pfabric_api_version=0.169.4+26.3 build
 ```
 
-The jar is written to `build/libs/`.
+On Windows, use `gradlew.bat` instead of `./gradlew`.
+
+The JAR is written to `build/libs/`.
 
 ## License
 MIT, see [LICENSE](LICENSE).
