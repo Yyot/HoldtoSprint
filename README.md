@@ -2,8 +2,6 @@
 
 A client-side Fabric mod for Minecraft 26.4. Hold **W** and you start sprinting automatically after a delay you choose.
 
-*Made with AI (Claude).*
-
 ## Features
 - Configurable delay before sprinting starts (0 to 10 seconds, 0.5 s steps; default 3 s)
 - Optional timer restart after hitting a wall
@@ -15,14 +13,21 @@ Settings are stored in `config/holdtosprint.properties`.
 
 ## Requirements
 - Minecraft 26.4
-- Fabric Loader 0.19.0+
-- Fabric API
+- Fabric Loader 0.20.1+
+- Fabric API 0.169.2+26.4
 - Java 25+
 
 ## Building
+On Windows:
+```bat
+gradlew.bat build
 ```
+
+On macOS/Linux:
+```sh
 ./gradlew build
 ```
+
 The jar is written to `build/libs/`.
 
 ## License
