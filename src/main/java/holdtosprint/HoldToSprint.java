@@ -15,6 +15,11 @@ public class HoldToSprint implements ClientModInitializer {
     private KeyMapping menuKey;
     private KeyMapping toggleKey;
     private int held;
+    private boolean keepRunningActive;
+    private boolean previousUp;
+    private boolean previousDown;
+    private boolean previousLeft;
+    private boolean previousRight;
 
     @Override
     public void onInitializeClient() {
@@ -31,6 +36,9 @@ public class HoldToSprint implements ClientModInitializer {
 
         while (toggleKey.consumeClick()) {
             Config.enabled = !Config.enabled;
+            if (!Config.enabled) {
+                keepRunningActive = false;
+            }
             Config.save();
         }
         while (menuKey.consumeClick()) {
@@ -38,7 +46,42 @@ public class HoldToSprint implements ClientModInitializer {
         }
 
         LocalPlayer player = minecraft.player;
-        if (player == null || !Config.enabled || !minecraft.options.keyUp.isDown()) {
+        if (player == null) {
+            held = 0;
+            keepRunningActive = false;
+            return;
+        }
+
+        boolean up = minecraft.options.keyUp.isDown();
+        boolean down = minecraft.options.keyDown.isDown();
+        boolean left = minecraft.options.keyLeft.isDown();
+        boolean right = minecraft.options.keyRight.isDown();
+
+        boolean directionalPressed = (up && !previousUp) || (down && !previousDown)
+                || (left && !previousLeft) || (right && !previousRight);
+
+        previousUp = up;
+        previousDown = down;
+        previousLeft = left;
+        previousRight = right;
+
+        if (!Config.enabled) {
+            held = 0;
+            keepRunningActive = false;
+            return;
+        }
+
+        if (keepRunningActive) {
+            if (!Config.keepRunning || directionalPressed) {
+                keepRunningActive = false;
+                held = 0;
+                return;
+            }
+            player.setSprinting(true);
+            return;
+        }
+
+        if (!up) {
             held = 0;
             return;
         }
@@ -58,6 +101,9 @@ public class HoldToSprint implements ClientModInitializer {
         boolean waterOk = !player.isInWater() || (Config.swim && player.isUnderWater());
         if (hasFood && waterOk && !interrupted && !player.isSprinting() && !player.horizontalCollision) {
             player.setSprinting(true);
+            if (Config.keepRunning) {
+                keepRunningActive = true;
+            }
         }
     }
 }
