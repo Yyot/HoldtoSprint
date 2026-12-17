@@ -77,7 +77,7 @@ final class SettingsScreen extends Screen {
 
     private static Component toggleLabel(String name, boolean on) {
         Component state = Component.literal(on ? "ON" : "OFF")
-                .withStyle(on ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY);
+                .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED);
         return Component.literal(name + ": ").withStyle(ChatFormatting.WHITE).append(state);
     }
 
