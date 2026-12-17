@@ -8,13 +8,13 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 
 public class HoldToSprint implements ClientModInitializer {
     static Minecraft client;
 
     private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
-            Identifier.of("holdtosprint", "controls"));
+            Identifier.fromNamespaceAndPath("holdtosprint", "controls"));
 
     private KeyMapping toggleKey;
     private int held;
