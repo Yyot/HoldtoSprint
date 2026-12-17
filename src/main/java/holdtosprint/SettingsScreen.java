@@ -3,7 +3,7 @@ package holdtosprint;
 import java.util.function.BooleanSupplier;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -70,8 +70,8 @@ final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         int panelLeft = this.width / 2 - PANEL_WIDTH / 2;
         int panelBottom = firstRowY + ROW_HEIGHT * 8 + 30;
@@ -81,13 +81,13 @@ final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        graphics.drawCenteredString(this.font,
+        graphics.centeredText(this.font,
                 Component.literal("SPRINT SETTINGS").withStyle(ChatFormatting.GOLD),
                 this.width / 2, panelTop + 10, 0xFFFFFF);
-        graphics.drawCenteredString(this.font,
+        graphics.centeredText(this.font,
                 Component.literal("Press any directional key (WASD) to stop auto run")
                         .withStyle(ChatFormatting.GRAY),
                 this.width / 2, firstRowY + ROW_HEIGHT * 8 + 9, 0xFFFFFF);
