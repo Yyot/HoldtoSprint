@@ -5,9 +5,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 public class HoldToSprint implements ClientModInitializer {
@@ -53,6 +55,12 @@ public class HoldToSprint implements ClientModInitializer {
                 keepRunningActive = false;
             }
             Config.save();
+
+            Component status = Component.literal("Hold to Sprint: ")
+                    .withStyle(ChatFormatting.WHITE)
+                    .append(Component.literal(Config.enabled ? "ON" : "OFF")
+                            .withStyle(Config.enabled ? ChatFormatting.GREEN : ChatFormatting.RED));
+            minecraft.gui.setOverlayMessage(status, false);
         }
 
         LocalPlayer player = minecraft.player;
