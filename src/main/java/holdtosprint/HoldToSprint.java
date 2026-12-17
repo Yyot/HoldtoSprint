@@ -42,8 +42,8 @@ public class HoldToSprint implements ClientModInitializer {
         client = minecraft;
 
         while (openSettingsKey.consumeClick()) {
-            if (!(minecraft.screen instanceof SettingsScreen)) {
-                minecraft.setScreenAndShow(new SettingsScreen(minecraft.screen));
+            if (!(minecraft.gui.screen() instanceof SettingsScreen)) {
+                minecraft.setScreenAndShow(new SettingsScreen(minecraft.gui.screen()));
             }
         }
 
