@@ -3,7 +3,6 @@ package holdtosprint;
 import java.util.function.BooleanSupplier;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -14,7 +13,6 @@ final class SettingsScreen extends Screen {
     private static final int BUTTON_WIDTH = 250;
     private static final int ROW_HEIGHT = 24;
 
-    private int panelTop;
     private int buttonX;
     private int firstRowY;
 
@@ -26,7 +24,12 @@ final class SettingsScreen extends Screen {
     protected void init() {
         buttonX = this.width / 2 - BUTTON_WIDTH / 2;
         firstRowY = Math.max(30, this.height / 2 - 105);
-        panelTop = firstRowY - 30;
+        Button header = Button.builder(
+                Component.literal("✦  HOLD TO SPRINT SETTINGS  ✦").withStyle(ChatFormatting.GOLD),
+                button -> { })
+                .pos(buttonX, firstRowY - 26).size(BUTTON_WIDTH, 20).build();
+        header.active = false;
+        addRenderableWidget(header);
 
         toggle(buttonX, firstRowY, "Hold to sprint", () -> Config.enabled,
                 () -> Config.enabled = !Config.enabled);
@@ -53,6 +56,14 @@ final class SettingsScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
                 .pos(buttonX, firstRowY + ROW_HEIGHT * 7 + 2).size(BUTTON_WIDTH, 20).build());
+
+        Button footer = Button.builder(
+                Component.literal("Press any directional key (WASD) to stop auto run")
+                        .withStyle(ChatFormatting.GRAY),
+                button -> { })
+                .pos(buttonX, firstRowY + ROW_HEIGHT * 8 + 4).size(BUTTON_WIDTH, 20).build();
+        footer.active = false;
+        addRenderableWidget(footer);
     }
 
     private void toggle(int x, int y, String name, BooleanSupplier state, Runnable flip) {
@@ -67,30 +78,6 @@ final class SettingsScreen extends Screen {
         Component state = Component.literal(on ? "ON" : "OFF")
                 .withStyle(on ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY);
         return Component.literal(name + ": ").withStyle(ChatFormatting.WHITE).append(state);
-    }
-
-    @Override
-    public void extractBackground(GuiGraphicsExtractor graphics) {
-        super.extractBackground(graphics);
-
-        int panelLeft = this.width / 2 - PANEL_WIDTH / 2;
-        int panelBottom = firstRowY + ROW_HEIGHT * 8 + 30;
-        graphics.fill(panelLeft, panelTop, panelLeft + PANEL_WIDTH, panelBottom, 0xD9101724);
-        graphics.fill(panelLeft, panelTop, panelLeft + PANEL_WIDTH, panelTop + 2, 0xFFFFC928);
-        graphics.fill(panelLeft, panelBottom - 2, panelLeft + PANEL_WIDTH, panelBottom, 0xFF39465A);
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-
-        graphics.centeredText(this.font,
-                Component.literal("SPRINT SETTINGS").withStyle(ChatFormatting.GOLD),
-                this.width / 2, panelTop + 10, 0xFFFFFF);
-        graphics.centeredText(this.font,
-                Component.literal("Press any directional key (WASD) to stop auto run")
-                        .withStyle(ChatFormatting.GRAY),
-                this.width / 2, firstRowY + ROW_HEIGHT * 8 + 9, 0xFFFFFF);
     }
 
     @Override
