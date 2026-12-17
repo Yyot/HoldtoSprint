@@ -17,7 +17,7 @@ final class SettingsScreen extends Screen {
         int x = this.width / 2 - 100;
         int y = Math.max(5, this.height / 2 - 84);
 
-        toggle(x, y, "Auto sprint", () -> Config.enabled, () -> Config.enabled = !Config.enabled);
+        toggle(x, y, "Hold to sprint", () -> Config.enabled, () -> Config.enabled = !Config.enabled);
         addRenderableWidget(new DelaySlider(x, y + 24));
         toggle(x, y + 48, "Restart timer after wall", () -> Config.resetOnWall, () -> Config.resetOnWall = !Config.resetOnWall);
         toggle(x, y + 72, "Restart after sneak/item", () -> Config.resetOnStop, () -> Config.resetOnStop = !Config.resetOnStop);
@@ -67,7 +67,6 @@ final class SettingsScreen extends Screen {
 
         @Override
         protected void applyValue() {
-            // Snaps to 0.5 second steps (0.0 - 10.0)
             Config.delay = Math.round(this.value * 20.0) / 2.0;
         }
     }

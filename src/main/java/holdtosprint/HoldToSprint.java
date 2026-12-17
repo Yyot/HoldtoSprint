@@ -19,7 +19,6 @@ public class HoldToSprint implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
-        // Default key codes (18 and 14) are kept exactly as found in the compiled mod.
         menuKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.holdtosprint.menu", InputConstants.Type.KEYBOARD, 18, KeyMapping.Category.MISC));
         toggleKey = KeyMappingHelper.registerKeyMapping(

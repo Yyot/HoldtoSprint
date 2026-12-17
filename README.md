@@ -7,7 +7,7 @@ A client-side Fabric mod for Minecraft 26.4. Hold **W** and you start sprinting 
 - Optional timer restart after hitting a wall
 - Optional timer restart after sneaking or using an item
 - Optional sprint-swimming
-- In-game settings screen and an on/off toggle key (both rebindable in Controls)
+- In-game settings screen and an on/off toggle key (both rebindable in Controls, under Miscellaneous)
 
 Settings are stored in `config/holdtosprint.properties`.
 
