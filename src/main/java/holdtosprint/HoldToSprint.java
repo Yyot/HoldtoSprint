@@ -16,6 +16,7 @@ public class HoldToSprint implements ClientModInitializer {
     private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath("holdtosprint", "controls"));
 
+    private KeyMapping openSettingsKey;
     private KeyMapping toggleKey;
     private int held;
     private boolean keepRunningActive;
@@ -27,13 +28,24 @@ public class HoldToSprint implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+
+        openSettingsKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.holdtosprint.open_settings", InputConstants.Type.KEYBOARD,
+                        InputConstants.KEY_O, KEY_CATEGORY));
         toggleKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.holdtosprint.toggle", InputConstants.Type.KEYBOARD, 14, KEY_CATEGORY));
+
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
     private void tick(Minecraft minecraft) {
         client = minecraft;
+
+        while (openSettingsKey.consumeClick()) {
+            if (!(minecraft.screen instanceof SettingsScreen)) {
+                minecraft.setScreenAndShow(new SettingsScreen(minecraft.screen));
+            }
+        }
 
         while (toggleKey.consumeClick()) {
             Config.enabled = !Config.enabled;
