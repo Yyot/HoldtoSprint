@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "holdtosprint",
+  "version": "${version}",
+  "name": "Hold to Sprint",
+  "description": "Hold W and start sprinting after a delay you choose. Made with AI (Claude).",
+  "authors": ["Yyot"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["holdtosprint.HoldToSprint"] },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
