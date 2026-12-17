@@ -59,7 +59,7 @@ public class HoldToSprint implements ClientModInitializer {
             Component status = Component.literal("Hold to Sprint: " + (Config.enabled ? "ON" : "OFF"))
                     .withStyle(ChatFormatting.GRAY);
             if (minecraft.player != null) {
-                minecraft.player.displayClientMessage(status, true);
+                minecraft.gui.setOverlayMessage(status);
             }
         }
 
