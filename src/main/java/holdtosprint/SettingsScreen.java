@@ -15,13 +15,15 @@ final class SettingsScreen extends Screen {
     @Override
     protected void init() {
         int x = this.width / 2 - 100;
-        int y = Math.max(5, this.height / 2 - 84);
+        int y = Math.max(5, this.height / 2 - 96);
 
         toggle(x, y, "Hold to sprint", () -> Config.enabled, () -> Config.enabled = !Config.enabled);
         addRenderableWidget(new DelaySlider(x, y + 24));
         toggle(x, y + 48, "Restart timer after wall", () -> Config.resetOnWall, () -> Config.resetOnWall = !Config.resetOnWall);
         toggle(x, y + 72, "Restart after sneak/item", () -> Config.resetOnStop, () -> Config.resetOnStop = !Config.resetOnStop);
         toggle(x, y + 96, "Sprint-swim", () -> Config.swim, () -> Config.swim = !Config.swim);
+        toggle(x, y + 120, "Keep running (press direction to stop)", () -> Config.keepRunning,
+                () -> Config.keepRunning = !Config.keepRunning);
 
         addRenderableWidget(Button.builder(Component.literal("Reset to defaults"), button -> {
             Config.enabled = true;
@@ -29,12 +31,13 @@ final class SettingsScreen extends Screen {
             Config.resetOnWall = false;
             Config.resetOnStop = false;
             Config.swim = true;
+            Config.keepRunning = false;
             Config.save();
             HoldToSprint.client.setScreenAndShow(new SettingsScreen());
-        }).pos(x, y + 120).size(200, 20).build());
+        }).pos(x, y + 144).size(200, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
-                .pos(x, y + 148).size(200, 20).build());
+                .pos(x, y + 172).size(200, 20).build());
     }
 
     private void toggle(int x, int y, String label, BooleanSupplier state, Runnable flip) {
