@@ -1,37 +1,82 @@
 # Hold to Sprint
 
-A client-side Fabric mod for Minecraft **26.3 and 26.4**. Hold **W** and you start sprinting automatically after a delay you choose.
+A lightweight, client-side Fabric mod that automatically starts sprinting after you hold forward for a configurable amount of time. It also includes optional auto-run, sprint-swimming, and an in-game settings menu.
 
 ## Features
-- Configurable delay before sprinting starts (0 to 10 seconds, 0.5 s steps; default 3 s)
-- Optional keep-running mode: after auto-sprint activates, maintain sprint until you press a directional key (W/A/S/D)
-- Optional timer restart after hitting a wall
-- Optional timer restart after sneaking or using an item
-- Optional sprint-swimming
-- In-game settings screen and an on/off toggle key (both rebindable in Controls, under Miscellaneous)
 
-Settings are stored in `config/holdtosprint.properties`.
+- **Hold to sprint:** Hold forward and the mod starts sprinting after your configured delay.
+- **Configurable delay:** Set the start delay from 0 to 10 seconds in half-second increments. Default: 3 seconds.
+- **Auto run:** Optionally keep sprinting after the initial sprint starts. Press any directional movement key (W, A, S, or D) to stop auto run.
+- **Wall reset:** Optionally restart the sprint timer after hitting a wall.
+- **Sneak/item reset:** Optionally restart the timer after sneaking or using an item.
+- **Sprint-swimming:** Optionally allow the automatic sprint behavior while swimming underwater.
+- **Quick toggle:** Toggle the mod on or off with a rebindable key. A subtle gray action-bar message confirms whether Hold to Sprint is ON or OFF.
+- **Settings screen:** Configure all options in-game, from the dedicated keybind or through Mod Menu when installed.
+- **Persistent settings:** Your preferences are saved between sessions.
 
-## Supported versions
+## Controls
 
-| Minecraft | Fabric Loader | Fabric API | Loom |
-|---|---:|---:|---:|
-| 26.3 | 0.19.5+ | 0.169.4+26.3 | 1.17-SNAPSHOT |
-| 26.4 | 0.20.1+ | 0.169.2+26.4 | 1.19-SNAPSHOT |
+Default keybinds are registered under the **Hold to Sprint** category in **Options → Controls → Key Binds**. Both keys can be rebound.
 
-The build workflow compiles each supported Minecraft version independently and publishes a separate JAR artifact for each.
+| Default key | Action |
+|---|---|
+| **O** | Open Hold to Sprint Settings |
+| **Backspace** | Toggle Hold to Sprint ON/OFF |
 
-## Building
+The settings screen includes:
 
-The default local build targets Minecraft 26.4. To build Minecraft 26.3, override the version properties:
+| Setting | Description |
+|---|---|
+| Hold to sprint | Master on/off setting |
+| Sprint delay | Time to hold forward before sprinting starts |
+| Restart timer after wall | Reset the delay after colliding with a wall |
+| Restart after sneak/item | Reset the delay after sneaking or using an item |
+| Sprint-swim | Enable sprinting while swimming underwater |
+| Auto run | Continue sprinting until any directional key is pressed |
 
-```sh
-./gradlew -Pminecraft_version=26.3 -Ploader_version=0.19.5 -Ploom_version=1.17-SNAPSHOT -Pfabric_api_version=0.169.4+26.3 build
+The settings screen also includes **Reset to defaults** and **Done** controls.
+
+Settings are stored in:
+
+```
+config/holdtosprint.properties
 ```
 
-On Windows, use `gradlew.bat` instead of `./gradlew`.
+## Compatibility
 
-The JAR is written to `build/libs/`.
+This is a client-side Fabric mod. It does not need to be installed on a server.
+
+| Minecraft | Fabric Loader | Fabric API |
+|---|---:|---:|
+| **26.3** | 0.19.5 or newer | 0.169.4+26.3 or newer |
+| **26.4** | 0.20.1 or newer | 0.169.2+26.4 or newer |
+
+- **Java:** 25 or newer
+- **Mod Menu:** Optional; adds a configuration entry to the Mod Menu screen.
+- Separate builds are provided for Minecraft 26.3 and 26.4. Install the JAR matching your Minecraft version.
+
+## Building from source
+
+The default Gradle properties target Minecraft 26.4.
+
+**Windows**
+```powershell
+.\gradlew.bat build
+```
+
+**macOS / Linux**
+```bash
+./gradlew build
+```
+
+To build for Minecraft 26.3:
+
+```bash
+./gradlew -Pminecraft_version=26.3 -Ploader_version=0.19.5 -Ploom_version=1.17-SNAPSHOT -Pfabric_api_version=0.169.4+26.3 -Pmodmenu_version=21.0.3 build
+```
+
+Built JARs are placed in `build/libs/`.
 
 ## License
-MIT, see [LICENSE](LICENSE).
+
+MIT. See [LICENSE](LICENSE).
