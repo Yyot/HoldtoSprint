@@ -11,10 +11,12 @@ jobs:
             loader: "0.19.5"
             loom: "1.17-SNAPSHOT"
             fabric_api: "0.169.4+26.3"
+            modmenu: "21.0.3"
           - minecraft: "26.4"
             loader: "0.20.1"
             loom: "1.19-SNAPSHOT"
             fabric_api: "0.169.2+26.4"
+            modmenu: "22.0.0-rc.1"
     name: Build Minecraft ${{ matrix.minecraft }}
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +33,7 @@ jobs:
           -Ploader_version=${{ matrix.loader }}
           -Ploom_version=${{ matrix.loom }}
           -Pfabric_api_version=${{ matrix.fabric_api }}
+          -Pmodmenu_version=${{ matrix.modmenu }}
           build
       - uses: actions/upload-artifact@v4
         with:

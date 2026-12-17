@@ -9,15 +9,16 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 final class SettingsScreen extends Screen {
-    private static final int PANEL_WIDTH = 286;
     private static final int BUTTON_WIDTH = 250;
     private static final int ROW_HEIGHT = 24;
 
+    private final Screen parent;
     private int buttonX;
     private int firstRowY;
 
-    SettingsScreen() {
+    SettingsScreen(Screen parent) {
         super(Component.literal("Hold to Sprint"));
+        this.parent = parent;
     }
 
     @Override
@@ -51,7 +52,7 @@ final class SettingsScreen extends Screen {
             Config.swim = true;
             Config.keepRunning = false;
             Config.save();
-            HoldToSprint.client.setScreenAndShow(new SettingsScreen());
+            this.minecraft.setScreenAndShow(new SettingsScreen(parent));
         }).pos(buttonX, firstRowY + ROW_HEIGHT * 6 + 2).size(BUTTON_WIDTH, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
@@ -78,6 +79,12 @@ final class SettingsScreen extends Screen {
         Component state = Component.literal(on ? "ON" : "OFF")
                 .withStyle(on ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY);
         return Component.literal(name + ": ").withStyle(ChatFormatting.WHITE).append(state);
+    }
+
+    @Override
+    public void onClose() {
+        Config.save();
+        this.minecraft.setScreenAndShow(parent);
     }
 
     @Override

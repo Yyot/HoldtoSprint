@@ -6,7 +6,8 @@
   "description": "Automatically starts sprinting after holding forward for a configurable delay.",
   "environment": "client",
   "entrypoints": {
-    "client": ["holdtosprint.HoldToSprint"]
+    "client": ["holdtosprint.HoldToSprint"],
+    "modmenu": ["holdtosprint.HoldToSprintModMenu"]
   },
   "depends": {
     "fabricloader": ">=${loader_version}",

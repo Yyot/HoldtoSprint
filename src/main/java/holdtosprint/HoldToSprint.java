@@ -8,11 +8,14 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.ResourceLocation;
 
 public class HoldToSprint implements ClientModInitializer {
     static Minecraft client;
 
-    private KeyMapping menuKey;
+    private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
+            ResourceLocation.fromNamespaceAndPath("holdtosprint", "controls"));
+
     private KeyMapping toggleKey;
     private int held;
     private boolean keepRunningActive;
@@ -24,10 +27,8 @@ public class HoldToSprint implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
-        menuKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.holdtosprint.menu", InputConstants.Type.KEYBOARD, 18, KeyMapping.Category.MISC));
         toggleKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.holdtosprint.toggle", InputConstants.Type.KEYBOARD, 14, KeyMapping.Category.MISC));
+                new KeyMapping("key.holdtosprint.toggle", InputConstants.Type.KEYBOARD, 14, KEY_CATEGORY));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
@@ -40,9 +41,6 @@ public class HoldToSprint implements ClientModInitializer {
                 keepRunningActive = false;
             }
             Config.save();
-        }
-        while (menuKey.consumeClick()) {
-            minecraft.setScreenAndShow(new SettingsScreen());
         }
 
         LocalPlayer player = minecraft.player;
