@@ -4,6 +4,7 @@ A client-side Fabric mod for Minecraft 26.4. Hold **W** and you start sprinting 
 
 ## Features
 - Configurable delay before sprinting starts (0 to 10 seconds, 0.5 s steps; default 3 s)
+- Optional keep-running mode: after auto-sprint activates, maintain sprint until you press a directional key (W/A/S/D)
 - Optional timer restart after hitting a wall
 - Optional timer restart after sneaking or using an item
 - Optional sprint-swimming
