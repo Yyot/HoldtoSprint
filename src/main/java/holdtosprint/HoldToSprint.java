@@ -5,17 +5,20 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 public class HoldToSprint implements ClientModInitializer {
     static Minecraft client;
 
     private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
-            ResourceLocation.fromNamespaceAndPath("holdtosprint", "controls"));
+            Identifier.fromNamespaceAndPath("holdtosprint", "controls"));
 
+    private KeyMapping openSettingsKey;
     private KeyMapping toggleKey;
     private int held;
     private boolean keepRunningActive;
@@ -27,13 +30,24 @@ public class HoldToSprint implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+
+        openSettingsKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.holdtosprint.open_settings", InputConstants.Type.KEYBOARD,
+                        InputConstants.KEY_O, KEY_CATEGORY));
         toggleKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.holdtosprint.toggle", InputConstants.Type.KEYBOARD, 14, KEY_CATEGORY));
+
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
     private void tick(Minecraft minecraft) {
         client = minecraft;
+
+        while (openSettingsKey.consumeClick()) {
+            if (!(minecraft.gui.screen() instanceof SettingsScreen)) {
+                minecraft.setScreenAndShow(new SettingsScreen(minecraft.gui.screen()));
+            }
+        }
 
         while (toggleKey.consumeClick()) {
             Config.enabled = !Config.enabled;
@@ -41,6 +55,12 @@ public class HoldToSprint implements ClientModInitializer {
                 keepRunningActive = false;
             }
             Config.save();
+
+            Component status = Component.literal("Hold to Sprint: " + (Config.enabled ? "ON" : "OFF"))
+                    .withStyle(ChatFormatting.GRAY);
+            if (minecraft.player != null) {
+                minecraft.gui.hud.setOverlayMessage(status, false);
+            }
         }
 
         LocalPlayer player = minecraft.player;
