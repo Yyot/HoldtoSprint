@@ -4,7 +4,6 @@
   "version": "${version}",
   "name": "Hold to Sprint",
   "description": "Automatically starts sprinting after holding forward for a configurable delay.",
-  "icon": "assets/holdtosprint/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["holdtosprint.HoldToSprint"],
