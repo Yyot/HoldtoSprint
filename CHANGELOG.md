@@ -3,12 +3,13 @@
 ## Compatibility
 - Added Fabric support for Minecraft 26.4.1.
 - Retained Fabric builds for Minecraft 26.3 and 26.4.
+- Added Forge support for Minecraft 26.4.1 (Forge 68.0.0).
+- Retained Forge support for Minecraft 26.3 (Forge 66.1.11) and 26.4 (Forge 67.0.7).
 - Consolidated NeoForge builds for Minecraft 26.3 and 26.4.
-- Added Forge support for Minecraft 26.3 (Forge 66.1.11).
-- Retained Forge support for Minecraft 26.4 (Forge 67.0.7).
 - Updated the default Fabric build target to Minecraft 26.4.1.
 
 ## Build and repository maintenance
+- Added a dedicated Forge 26.4.1 Gradle project and CI build.
 - Consolidated the supported Fabric, NeoForge, and Forge build workflows.
 - Updated GitHub Actions to Node.js 24-compatible major versions.
 - Standardized release version metadata at 1.1.1.

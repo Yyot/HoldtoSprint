@@ -46,6 +46,7 @@ Hold to Sprint **1.1.1** supports the Minecraft and loader combinations below. I
 | **26.4.1** | Fabric | Fabric Loader **0.20.1+** | Fabric API **0.169.5+26.4.1** |
 | **26.3** | Forge | Forge **66.1.11** | — |
 | **26.4** | Forge | Forge **67.0.7** | — |
+| **26.4.1** | Forge | Forge **68.0.0** | — |
 | **26.3** | NeoForge | NeoForge **26.3.0.119** | — |
 | **26.4** | NeoForge | NeoForge **26.4.0.34-beta** | — |
 
@@ -87,6 +88,7 @@ Use the Gradle wrapper from the repository root:
 ```bash
 ./gradlew -p forge-26.3 clean build
 ./gradlew -p forge-26.4 clean build
+./gradlew -p forge-26.4.1 clean build
 ```
 
 **NeoForge**
