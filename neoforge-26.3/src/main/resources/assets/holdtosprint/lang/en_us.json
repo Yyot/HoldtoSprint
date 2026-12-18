@@ -1,5 +1,18 @@
 {
   "key.holdtosprint.open_settings": "Open Hold to Sprint Settings",
   "key.holdtosprint.toggle": "Toggle Hold to Sprint",
-  "key.category.holdtosprint.controls": "Hold to Sprint"
+  "key.category.holdtosprint.controls": "Hold to Sprint",
+  "screen.holdtosprint.title": "Hold to Sprint",
+  "screen.holdtosprint.header": "HOLD TO SPRINT SETTINGS",
+  "screen.holdtosprint.enabled": "Hold to sprint",
+  "screen.holdtosprint.delay": "Sprint delay: %s",
+  "screen.holdtosprint.reset_on_wall": "Restart timer after wall",
+  "screen.holdtosprint.reset_on_stop": "Restart after sneak/item",
+  "screen.holdtosprint.swim": "Sprint-swim",
+  "screen.holdtosprint.keep_running": "Auto run",
+  "screen.holdtosprint.reset": "Reset to defaults",
+  "screen.holdtosprint.done": "Done",
+  "screen.holdtosprint.footer": "Press any directional key (WASD) to stop auto run",
+  "screen.holdtosprint.state_on": "ON",
+  "screen.holdtosprint.state_off": "OFF"
 }
