@@ -22,9 +22,9 @@ Settings include the sprint delay, wall reset, sneak/item reset, sprint-swimming
 
 Settings are stored in:
 
-\`\`\`
+```
 config/holdtosprint.properties
-\`\`\`
+```
 
 ## Compatibility
 
@@ -46,18 +46,18 @@ This is a client-side mod. It does not need to be installed on a server.
 The default root Gradle properties target Fabric on Minecraft 26.4.
 
 **Windows — Fabric**
-\`\`\`powershell
-.\\gradlew.bat build
-\`\`\`
+```powershell
+.\gradlew.bat build
+```
 
 **Windows — NeoForge**
-\`\`\`powershell
-.\\gradlew.bat -p neoforge build
-\`\`\`
+```powershell
+.\gradlew.bat -p neoforge build
+```
 
-**macOS / Linux:** Use \`./gradlew\` in place of \`gradlew.bat\`.
+**macOS / Linux:** Use `./gradlew` in place of `gradlew.bat`.
 
-Fabric JARs are placed in \`build/libs/\`. The NeoForge JAR is placed in \`neoforge/build/libs/\`.
+Fabric JARs are placed in `build/libs/`. The NeoForge JAR is placed in `neoforge/build/libs/`.
 
 ## License
 
