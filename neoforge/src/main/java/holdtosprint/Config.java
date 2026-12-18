@@ -14,6 +14,7 @@ final class Config {
     static boolean resetOnWall = false;
     static boolean resetOnStop = false;
     static boolean swim = true;
+    static boolean keepRunning = false;
 
     private Config() {
     }
@@ -35,6 +36,7 @@ final class Config {
             resetOnWall = Boolean.parseBoolean(properties.getProperty("resetOnWall", "false"));
             resetOnStop = Boolean.parseBoolean(properties.getProperty("resetOnStop", "false"));
             swim = Boolean.parseBoolean(properties.getProperty("swim", "true"));
+            keepRunning = Boolean.parseBoolean(properties.getProperty("keepRunning", "false"));
         } catch (Exception e) {
             System.err.println("[Hold to Sprint] Could not read settings: " + e);
         }
@@ -47,6 +49,7 @@ final class Config {
         properties.setProperty("resetOnWall", String.valueOf(resetOnWall));
         properties.setProperty("resetOnStop", String.valueOf(resetOnStop));
         properties.setProperty("swim", String.valueOf(swim));
+        properties.setProperty("keepRunning", String.valueOf(keepRunning));
         try {
             Files.createDirectories(file().getParent());
             try (BufferedWriter writer = Files.newBufferedWriter(file())) {
