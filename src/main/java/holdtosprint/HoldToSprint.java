@@ -56,7 +56,7 @@ public class HoldToSprint implements ClientModInitializer {
             }
             Config.save();
 
-            Component status = Component.literal("Hold to Sprint: " + (Config.enabled ? "ON" : "OFF"))
+            Component status = Component.translatable(Config.enabled ? "message.holdtosprint.enabled" : "message.holdtosprint.disabled")
                     .withStyle(ChatFormatting.GRAY);
             if (minecraft.player != null) {
                 minecraft.gui.hud.setOverlayMessage(status, false);
