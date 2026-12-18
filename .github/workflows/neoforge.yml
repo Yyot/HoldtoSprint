@@ -7,6 +7,9 @@ on:
   paths: ["neoforge/**","neoforge-1.21.11/**","neoforge-26.3/**","neoforge-26.4.1/**",".github/workflows/neoforge.yml","gradlew","gradle/**"]
  workflow_dispatch:
 permissions: {contents: read}
+concurrency:
+ group: ${{ github.workflow }}-${{ github.ref }}
+ cancel-in-progress: true
 jobs:
  build:
   runs-on: ubuntu-latest
