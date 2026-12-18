@@ -1,7 +1,8 @@
 name: build
 on: [push, pull_request]
+
 jobs:
-  build:
+  build-fabric:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -17,7 +18,7 @@ jobs:
             loom: "1.19-SNAPSHOT"
             fabric_api: "0.169.2+26.4"
             modmenu: "22.0.0-rc.1"
-    name: Build Minecraft ${{ matrix.minecraft }}
+    name: Build Fabric \${{ matrix.minecraft }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -29,13 +30,31 @@ jobs:
       - name: Build
         run: >
           ./gradlew
-          -Pminecraft_version=${{ matrix.minecraft }}
-          -Ploader_version=${{ matrix.loader }}
-          -Ploom_version=${{ matrix.loom }}
-          -Pfabric_api_version=${{ matrix.fabric_api }}
-          -Pmodmenu_version=${{ matrix.modmenu }}
+          -Pminecraft_version=\${{ matrix.minecraft }}
+          -Ploader_version=\${{ matrix.loader }}
+          -Ploom_version=\${{ matrix.loom }}
+          -Pfabric_api_version=\${{ matrix.fabric_api }}
+          -Pmodmenu_version=\${{ matrix.modmenu }}
           build
       - uses: actions/upload-artifact@v4
         with:
-          name: holdtosprint-fabric-${{ matrix.minecraft }}
+          name: holdtosprint-fabric-\${{ matrix.minecraft }}
           path: build/libs/
+
+  build-neoforge:
+    runs-on: ubuntu-latest
+    name: Build NeoForge 26.4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - name: Build NeoForge
+        run: ./gradlew -p neoforge build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: holdtosprint-neoforge-26.4
+          path: neoforge/build/libs/*.jar
