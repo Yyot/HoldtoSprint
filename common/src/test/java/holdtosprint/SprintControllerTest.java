@@ -58,6 +58,35 @@ class SprintControllerTest {
     }
 
     @Test
+    void wallCollisionResetsTheDelayOnlyWhenConfigured() {
+        SprintController controller = new SprintController();
+        assertFalse(controller.tick(input(true, 2).build()));
+        assertFalse(controller.tick(input(true, 2).wall(true).build()));
+        assertTrue(controller.tick(input(true, 2).build()));
+
+        controller = new SprintController();
+        assertFalse(controller.tick(input(true, 2).build()));
+        assertFalse(controller.tick(input(true, 2).wall(true).resetOnWall(true).build()));
+        assertFalse(controller.tick(input(true, 2).build()));
+        assertFalse(controller.tick(input(true, 2).build()));
+        assertTrue(controller.tick(input(true, 2).build()));
+    }
+
+    @Test
+    void swimmingRequiresTheSwimSettingAndUnderwaterState() {
+        SprintController controller = new SprintController();
+        assertFalse(controller.tick(input(true, 0).water(true, false, true).build()));
+        assertFalse(controller.tick(input(true, 0).water(true, true, false).build()));
+        assertTrue(controller.tick(input(true, 0).water(true, true, true).build()));
+    }
+
+    @Test
+    void alreadySprintingPlayerDoesNotReceiveAnotherSprintRequest() {
+        SprintController controller = new SprintController();
+        assertFalse(controller.tick(input(true, 0).sprinting(true).build()));
+    }
+
+    @Test
     void mayflyBypassesTheFoodThreshold() {
         SprintController controller = new SprintController();
         assertTrue(controller.tick(input(true, 0).foodLevel(0).mayfly(true).build()));
@@ -100,6 +129,9 @@ class SprintControllerTest {
         private boolean swim = true;
         private boolean underWater;
         private boolean keepRunning;
+        private boolean wall;
+        private boolean resetOnWall;
+        private boolean sprinting;
 
         private Builder(boolean up, long delayTicks) {
             this.up = up;
@@ -120,11 +152,14 @@ class SprintControllerTest {
             return this;
         }
         Builder keepRunning(boolean value) { keepRunning = value; return this; }
+        Builder wall(boolean value) { wall = value; return this; }
+        Builder resetOnWall(boolean value) { resetOnWall = value; return this; }
+        Builder sprinting(boolean value) { sprinting = value; return this; }
 
         SprintController.Input build() {
             return new SprintController.Input(true, enabled, up, false, left, false,
-                    sneaking, usingItem, false, resetOnStop, false, delayTicks,
-                    foodLevel, mayfly, inWater, swim, underWater, false, keepRunning);
+                    sneaking, usingItem, wall, resetOnStop, resetOnWall, delayTicks,
+                    foodLevel, mayfly, inWater, swim, underWater, sprinting, keepRunning);
         }
     }
 }
