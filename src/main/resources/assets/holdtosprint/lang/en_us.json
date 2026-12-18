@@ -2,7 +2,7 @@
   "key.holdtosprint.open_settings": "Open Hold to Sprint Settings",
   "key.holdtosprint.toggle": "Toggle Hold to Sprint",
   "screen.holdtosprint.title": "Hold to Sprint",
-  "screen.holdtosprint.header": "Hold to Sprint Settings",
+  "screen.holdtosprint.header": "HOLD TO SPRINT SETTINGS",
   "screen.holdtosprint.enabled": "Hold to sprint",
   "screen.holdtosprint.delay": "Sprint delay: %s",
   "screen.holdtosprint.reset_on_wall": "Restart timer after wall",
