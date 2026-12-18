@@ -16,26 +16,58 @@ final class Config {
     static boolean swim = true;
     static boolean keepRunning = false;
 
-    private Config() {}
+    private Config() {
+    }
 
     private static Path file() {
         return FMLPaths.CONFIGDIR.get().resolve("holdtosprint.properties");
     }
 
     static void load() {
-        if (!Files.exists(file())) return;
+        if (!Files.exists(file())) {
+            return;
+        }
+
         Properties properties = new Properties();
         try (BufferedReader reader = Files.newBufferedReader(file())) {
             properties.load(reader);
-            enabled = Boolean.parseBoolean(properties.getProperty("enabled", "true"));
-            double d = Double.parseDouble(properties.getProperty("delay", "3.0"));
-            delay = d >= 0.0 && d <= 10.0 ? d : 3.0;
-            resetOnWall = Boolean.parseBoolean(properties.getProperty("resetOnWall", "false"));
-            resetOnStop = Boolean.parseBoolean(properties.getProperty("resetOnStop", "false"));
-            swim = Boolean.parseBoolean(properties.getProperty("swim", "true"));
-            keepRunning = Boolean.parseBoolean(properties.getProperty("keepRunning", "false"));
         } catch (Exception e) {
             System.err.println("[Hold to Sprint] Could not read settings: " + e);
+            return;
+        }
+
+        enabled = readBoolean(properties, "enabled", enabled);
+        delay = readDelay(properties, delay);
+        resetOnWall = readBoolean(properties, "resetOnWall", resetOnWall);
+        resetOnStop = readBoolean(properties, "resetOnStop", resetOnStop);
+        swim = readBoolean(properties, "swim", swim);
+        keepRunning = readBoolean(properties, "keepRunning", keepRunning);
+    }
+
+    private static boolean readBoolean(Properties properties, String key, boolean fallback) {
+        String value = properties.getProperty(key);
+        if (value == null) {
+            return fallback;
+        }
+        if ("true".equalsIgnoreCase(value.trim())) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(value.trim())) {
+            return false;
+        }
+        return fallback;
+    }
+
+    private static double readDelay(Properties properties, double fallback) {
+        String value = properties.getProperty("delay");
+        if (value == null) {
+            return fallback;
+        }
+        try {
+            double parsed = Double.parseDouble(value.trim());
+            return Double.isFinite(parsed) && parsed >= 0.0 && parsed <= 10.0 ? parsed : fallback;
+        } catch (NumberFormatException e) {
+            return fallback;
         }
     }
 
@@ -47,6 +79,7 @@ final class Config {
         properties.setProperty("resetOnStop", String.valueOf(resetOnStop));
         properties.setProperty("swim", String.valueOf(swim));
         properties.setProperty("keepRunning", String.valueOf(keepRunning));
+
         try {
             Files.createDirectories(file().getParent());
             try (BufferedWriter writer = Files.newBufferedWriter(file())) {

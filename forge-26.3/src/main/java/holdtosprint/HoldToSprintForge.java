@@ -1,8 +1,8 @@
 package holdtosprint;
 
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 @Mod(HoldToSprintForge.MOD_ID)
 public final class HoldToSprintForge {
@@ -10,7 +10,8 @@ public final class HoldToSprintForge {
 
     public HoldToSprintForge() {
         Config.load();
-        RegisterKeyMappingsEvent.BUS.addListener(HoldToSprintClient::registerKeyMappings);
-        TickEvent.ClientTickEvent.Post.BUS.addListener(HoldToSprintClient::onClientTick);
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            ForgeClientInit.init();
+        }
     }
 }
