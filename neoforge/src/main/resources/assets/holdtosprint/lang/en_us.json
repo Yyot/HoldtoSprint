@@ -1,7 +1,6 @@
 {
   "key.holdtosprint.open_settings": "Open Hold to Sprint Settings",
   "key.holdtosprint.toggle": "Toggle Hold to Sprint",
-  "key.category.holdtosprint.controls": "Hold to Sprint",
   "screen.holdtosprint.title": "Hold to Sprint",
   "screen.holdtosprint.header": "HOLD TO SPRINT SETTINGS",
   "screen.holdtosprint.enabled": "Hold to sprint",
@@ -14,5 +13,6 @@
   "screen.holdtosprint.done": "Done",
   "screen.holdtosprint.footer": "Press any directional key (WASD) to stop auto run",
   "screen.holdtosprint.state_on": "ON",
-  "screen.holdtosprint.state_off": "OFF"
+  "screen.holdtosprint.state_off": "OFF",
+  "key.categories.holdtosprint.controls": "Hold to Sprint"
 }
