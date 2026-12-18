@@ -2,15 +2,17 @@ name: NeoForge build
 
 on:
   push:
-    branches: ["main", "release/neoforge-26.4"]
+    branches: ["main", "release/neoforge-26.4", "feature/neoforge-26.3"]
     paths:
       - "neoforge/**"
+      - "neoforge-26.3/**"
       - ".github/workflows/neoforge.yml"
       - "gradlew"
       - "gradle/**"
   pull_request:
     paths:
       - "neoforge/**"
+      - "neoforge-26.3/**"
       - ".github/workflows/neoforge.yml"
       - "gradlew"
       - "gradle/**"
@@ -21,8 +23,16 @@ permissions:
 
 jobs:
   build:
-    name: NeoForge Minecraft 26.4
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "26.3"
+            project: "neoforge-26.3"
+          - minecraft: "26.4"
+            project: "neoforge"
+    name: NeoForge Minecraft ${{ matrix.minecraft }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -31,9 +41,9 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
       - name: Build NeoForge mod
-        run: ./gradlew -p neoforge build
+        run: ./gradlew -p ${{ matrix.project }} clean build
       - uses: actions/upload-artifact@v4
         with:
-          name: holdtosprint-neoforge-26.4
-          path: neoforge/build/libs/*.jar
+          name: holdtosprint-neoforge-${{ matrix.minecraft }}
+          path: ${{ matrix.project }}/build/libs/*.jar
           if-no-files-found: error
