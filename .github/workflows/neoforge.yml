@@ -6,6 +6,7 @@ on:
     paths:
       - "neoforge/**"
       - "neoforge-26.3/**"
+      - "neoforge-26.4.1/**"
       - ".github/workflows/neoforge.yml"
       - "gradlew"
       - "gradle/**"
@@ -13,6 +14,7 @@ on:
     paths:
       - "neoforge/**"
       - "neoforge-26.3/**"
+      - "neoforge-26.4.1/**"
       - ".github/workflows/neoforge.yml"
       - "gradlew"
       - "gradle/**"
@@ -32,6 +34,9 @@ jobs:
             project: "neoforge-26.3"
           - minecraft: "26.4"
             project: "neoforge"
+          - minecraft: "26.4.1"
+            project: "neoforge-26.4.1"
+            neoforge: "26.4.1.0-beta"
     name: NeoForge Minecraft ${{ matrix.minecraft }}
     steps:
       - uses: actions/checkout@v7
