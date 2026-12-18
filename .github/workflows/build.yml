@@ -38,6 +38,28 @@ jobs:
       else
         ./gradlew -Pminecraft_version=${{ matrix.minecraft }} -Ploader_version=${{ matrix.loader }} -Ploom_version=${{ matrix.loom }} -Pfabric_api_version=${{ matrix.fabric_api }} -Pmodmenu_version=${{ matrix.modmenu }} build
       fi
+   - name: Launch Fabric client smoke test
+     shell: bash
+     run: |
+      sudo apt-get update
+      sudo apt-get install -y xvfb
+      set +e
+      if [[ "${{ matrix.minecraft }}" == "1.21.11" ]]; then
+        xvfb-run -a timeout --signal=TERM 120s ./gradlew -p fabric-1.21.11 runClient > client-smoke.log 2>&1
+      else
+        xvfb-run -a timeout --signal=TERM 120s ./gradlew -Pminecraft_version=${{ matrix.minecraft }} -Ploader_version=${{ matrix.loader }} -Ploom_version=${{ matrix.loom }} -Pfabric_api_version='${{ matrix.fabric_api }}' -Pmodmenu_version='${{ matrix.modmenu }}' runClient > client-smoke.log 2>&1
+      fi
+      status=$?
+      set -e
+      tail -n 120 client-smoke.log
+      if [[ "$status" -ne 124 ]]; then
+        echo "Client exited before the smoke-test timeout (exit $status)."
+        exit 1
+      fi
+      if grep -Eiq "The game crashed|Crash report saved|Exception in thread|Failed to start Minecraft" client-smoke.log; then
+        echo "Client log contains a startup/crash failure."
+        exit 1
+      fi
    - uses: actions/upload-artifact@v7
      with:
       name: holdtosprint-fabric-${{ matrix.minecraft }}
