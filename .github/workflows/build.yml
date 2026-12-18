@@ -2,9 +2,9 @@ name: build
 on:
  push:
   branches: ["main","compat/multiloader-foundation"]
-  paths: ["src/**","fabric-1.21.11/**","build.gradle","settings.gradle","gradle.properties","LICENSE",".github/workflows/build.yml","gradlew","gradle/**"]
+  paths: ["src/**","fabric-1.21.11/**","build.gradle","settings.gradle","gradle.properties","LICENSE",".github/workflows/build.yml","gradlew","gradle/**""common/**",]
  pull_request:
-  paths: ["src/**","fabric-1.21.11/**","build.gradle","settings.gradle","gradle.properties","LICENSE",".github/workflows/build.yml","gradlew","gradle/**"]
+  paths: ["src/**","fabric-1.21.11/**","build.gradle","settings.gradle","gradle.properties","LICENSE",".github/workflows/build.yml","gradlew","gradle/**""common/**",]
  workflow_dispatch:
 concurrency:
  group: ${{ github.workflow }}-${{ github.ref }}
@@ -45,3 +45,13 @@ jobs:
        ${{ matrix.project }}/build/libs/*.jar
        !${{ matrix.project }}/build/libs/*-sources.jar
       if-no-files-found: error
+
+ test-common:
+  runs-on: ubuntu-latest
+  steps:
+   - uses: actions/checkout@v7
+   - uses: actions/setup-java@v6
+     with: {distribution: temurin, java-version: "21"}
+   - uses: gradle/actions/setup-gradle@v6
+   - name: Test shared sprint controller
+     run: ./gradlew -p common clean test

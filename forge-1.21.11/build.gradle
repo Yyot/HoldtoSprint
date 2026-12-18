@@ -61,3 +61,7 @@ jar {
     }
     from("../LICENSE") { rename { "${it}_${project.base.archivesName.get()}" } }
 }
+
+
+// Compile the shared loader-independent sprint state machine.
+sourceSets.main.java.srcDir("../common/src/main/java")

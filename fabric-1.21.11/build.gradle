@@ -19,3 +19,7 @@ processResources {
 tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = "UTF-8" }
 java { withSourcesJar(); sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
 jar { from("../LICENSE") { rename { "${it}_${base.archivesName.get()}" } } }
+
+
+// Compile the shared loader-independent sprint state machine.
+sourceSets.main.java.srcDir("../common/src/main/java")

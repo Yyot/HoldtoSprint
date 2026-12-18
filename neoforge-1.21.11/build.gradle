@@ -9,3 +9,6 @@ sourceSets.main.resources.srcDir gen
 neoForge.ideSyncTask gen
 tasks.withType(JavaCompile).configureEach{options.encoding='UTF-8';options.release=21}
 jar{from('../LICENSE'){rename{"${it}_${base.archivesName.get()}"}}}
+
+// Compile the shared loader-independent sprint state machine.
+sourceSets.main.java.srcDir("../common/src/main/java")

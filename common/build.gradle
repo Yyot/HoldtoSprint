@@ -1,0 +1,23 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'holdtosprint'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+}
+
+tasks.test {
+    useJUnitPlatform()
+}

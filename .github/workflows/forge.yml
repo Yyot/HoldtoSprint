@@ -2,9 +2,9 @@ name: Forge build
 on:
  push:
   branches: ["main","compat/multiloader-foundation"]
-  paths: ["forge-1.21.11/**","forge-26.3/**","forge-26.4/**","forge-26.4.1/**",".github/workflows/forge.yml","gradlew","gradle/**"]
+  paths: ["forge-1.21.11/**","forge-26.3/**","forge-26.4/**","forge-26.4.1/**",".github/workflows/forge.yml","gradlew","gradle/**""common/**",]
  pull_request:
-  paths: ["forge-1.21.11/**","forge-26.3/**","forge-26.4/**","forge-26.4.1/**",".github/workflows/forge.yml","gradlew","gradle/**"]
+  paths: ["forge-1.21.11/**","forge-26.3/**","forge-26.4/**","forge-26.4.1/**",".github/workflows/forge.yml","gradlew","gradle/**""common/**",]
  workflow_dispatch:
 permissions: {contents: read}
 concurrency:

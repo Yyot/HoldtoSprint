@@ -1,5 +1,29 @@
-package holdtosprint;import com.mojang.blaze3d.platform.InputConstants;import org.lwjgl.glfw.GLFW;import net.minecraft.ChatFormatting;import net.minecraft.client.KeyMapping;import net.minecraft.client.Minecraft;import net.minecraft.client.player.LocalPlayer;import net.minecraft.network.chat.Component;import net.minecraft.resources.Identifier;
-final class FabricTick{private static int held;private static boolean keepRunningActive,pu,pd,pl,pr;
+package holdtosprint;
 
-static void tick(){Minecraft mc=Minecraft.getInstance();
-LocalPlayer p=mc.player;if(p==null){held=0;keepRunningActive=false;return;}boolean u=mc.options.keyUp.isDown(),d=mc.options.keyDown.isDown(),l=mc.options.keyLeft.isDown(),r=mc.options.keyRight.isDown();boolean dir=(u&&!pu)||(d&&!pd)||(l&&!pl)||(r&&!pr);pu=u;pd=d;pl=l;pr=r;if(!Config.enabled){held=0;keepRunningActive=false;return;}if(keepRunningActive){if(!Config.keepRunning||dir){keepRunningActive=false;held=0;return;}p.setSprinting(true);return;}if(!u){held=0;return;}boolean stop=p.isShiftKeyDown()||p.isUsingItem();if((stop&&Config.resetOnStop)||(p.horizontalCollision&&Config.resetOnWall)){held=0;return;}if(held<Math.round(Config.delay*20)){held++;return;}boolean food=p.getFoodData().getFoodLevel()>6||p.getAbilities().mayfly;boolean water=!p.isInWater()||(Config.swim&&p.isUnderWater());if(food&&water&&!stop&&!p.isSprinting()&&!p.horizontalCollision){p.setSprinting(true);if(Config.keepRunning)keepRunningActive=true;}}}
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+
+final class FabricTick {
+    private static final SprintController CONTROLLER = new SprintController();
+
+    private FabricTick() {}
+
+    static void tick() {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null) {
+            CONTROLLER.tick(SprintController.Input.noPlayer());
+            return;
+        }
+        boolean shouldSprint = CONTROLLER.tick(new SprintController.Input(
+                true, Config.enabled,
+                minecraft.options.keyUp.isDown(), minecraft.options.keyDown.isDown(),
+                minecraft.options.keyLeft.isDown(), minecraft.options.keyRight.isDown(),
+                player.isShiftKeyDown(), player.isUsingItem(), player.horizontalCollision,
+                Config.resetOnStop, Config.resetOnWall, Math.round(Config.delay * 20.0),
+                player.getFoodData().getFoodLevel(), player.getAbilities().mayfly,
+                player.isInWater(), Config.swim, player.isUnderWater(),
+                player.isSprinting(), Config.keepRunning));
+        if (shouldSprint) player.setSprinting(true);
+    }
+}

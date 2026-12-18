@@ -17,12 +17,7 @@ final class HoldToSprintClient {
 
     private static KeyMapping openSettingsKey;
     private static KeyMapping toggleKey;
-    private static int held;
-    private static boolean keepRunningActive;
-    private static boolean previousUp;
-    private static boolean previousDown;
-    private static boolean previousLeft;
-    private static boolean previousRight;
+    private static final SprintController SPRINT_CONTROLLER = new SprintController();
 
     private HoldToSprintClient() {}
 
@@ -50,7 +45,7 @@ final class HoldToSprintClient {
         if (toggleKey != null) {
             while (toggleKey.consumeClick()) {
                 Config.enabled = !Config.enabled;
-                if (!Config.enabled) keepRunningActive = false;
+                if (!Config.enabled) SPRINT_CONTROLLER.cancelAutoRun();
                 Config.save();
 
                 Component status = Component.translatable(Config.enabled ? "message.holdtosprint.enabled" : "message.holdtosprint.disabled")
@@ -61,60 +56,19 @@ final class HoldToSprintClient {
 
         LocalPlayer player = minecraft.player;
         if (player == null) {
-            held = 0;
-            keepRunningActive = false;
+            SPRINT_CONTROLLER.tick(SprintController.Input.noPlayer());
             return;
         }
 
-        boolean up = minecraft.options.keyUp.isDown();
-        boolean down = minecraft.options.keyDown.isDown();
-        boolean left = minecraft.options.keyLeft.isDown();
-        boolean right = minecraft.options.keyRight.isDown();
-
-        boolean directionalPressed = (up && !previousUp) || (down && !previousDown)
-                || (left && !previousLeft) || (right && !previousRight);
-        previousUp = up;
-        previousDown = down;
-        previousLeft = left;
-        previousRight = right;
-
-        if (!Config.enabled) {
-            held = 0;
-            keepRunningActive = false;
-            return;
-        }
-
-        if (keepRunningActive) {
-            if (!Config.keepRunning || directionalPressed) {
-                keepRunningActive = false;
-                held = 0;
-                return;
-            }
-            player.setSprinting(true);
-            return;
-        }
-
-        if (!up) {
-            held = 0;
-            return;
-        }
-
-        boolean interrupted = player.isShiftKeyDown() || player.isUsingItem();
-        if ((interrupted && Config.resetOnStop) || (player.horizontalCollision && Config.resetOnWall)) {
-            held = 0;
-            return;
-        }
-
-        if (held < Math.round(Config.delay * 20.0)) {
-            held++;
-            return;
-        }
-
-        boolean hasFood = player.getFoodData().getFoodLevel() > 6 || player.getAbilities().mayfly;
-        boolean waterOk = !player.isInWater() || (Config.swim && player.isUnderWater());
-        if (hasFood && waterOk && !interrupted && !player.isSprinting() && !player.horizontalCollision) {
-            player.setSprinting(true);
-            if (Config.keepRunning) keepRunningActive = true;
-        }
+        boolean shouldSprint = SPRINT_CONTROLLER.tick(new SprintController.Input(
+                true, Config.enabled,
+                minecraft.options.keyUp.isDown(), minecraft.options.keyDown.isDown(),
+                minecraft.options.keyLeft.isDown(), minecraft.options.keyRight.isDown(),
+                player.isShiftKeyDown(), player.isUsingItem(), player.horizontalCollision,
+                Config.resetOnStop, Config.resetOnWall, Math.round(Config.delay * 20.0),
+                player.getFoodData().getFoodLevel(), player.getAbilities().mayfly,
+                player.isInWater(), Config.swim, player.isUnderWater(),
+                player.isSprinting(), Config.keepRunning));
+        if (shouldSprint) player.setSprinting(true);
     }
 }
