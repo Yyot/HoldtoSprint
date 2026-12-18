@@ -52,6 +52,7 @@ Mod Menu is optional and adds a configuration entry.
 
 | Minecraft | Forge |
 |---|---:|
+| **26.3** | 66.1.11 |
 | **26.4** | 67.0.7 |
 
 ## Building from source
@@ -73,6 +74,7 @@ Build loader-specific projects:
 ```bash
 ./gradlew -p neoforge-26.3 clean build
 ./gradlew -p neoforge clean build
+./gradlew -p forge-26.3 clean build
 ./gradlew -p forge-26.4 clean build
 ```
 

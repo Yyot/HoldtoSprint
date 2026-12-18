@@ -4,7 +4,8 @@
 - Added Fabric support for Minecraft 26.4.1.
 - Retained Fabric builds for Minecraft 26.3 and 26.4.
 - Consolidated NeoForge builds for Minecraft 26.3 and 26.4.
-- Added a dedicated Forge build for Minecraft 26.4 (Forge 67.0.7).
+- Added Forge support for Minecraft 26.3 (Forge 66.1.11).
+- Retained Forge support for Minecraft 26.4 (Forge 67.0.7).
 - Updated the default Fabric build target to Minecraft 26.4.1.
 
 ## Build and repository maintenance
