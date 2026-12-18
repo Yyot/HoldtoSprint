@@ -53,7 +53,7 @@ jobs:
       - name: Build NeoForge mod
         run: |
           chmod +x ./gradlew
-          ./gradlew -p neoforge build
+          ./gradlew -p neoforge clean build
       - uses: actions/upload-artifact@v4
         with:
           name: holdtosprint-neoforge-26.4
