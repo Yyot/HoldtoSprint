@@ -29,33 +29,24 @@ Settings are saved to `config/holdtosprint.properties`.
 
 ## Compatibility
 
-All versions require **Java 25 or newer**. This is a **client-side mod**; install it in your Minecraft client. It does not need to be installed on a dedicated server.
+Hold to Sprint **1.1.1** supports the Minecraft and loader combinations listed below. Choose the JAR that matches your exact Minecraft version and loader.
 
-Install the build matching **both** your Minecraft version and mod loader. Do not mix Fabric, Forge, and NeoForge JARs.
+| Minecraft | Mod loader | Required loader version | Additional requirement |
+|---|---|---|---|
+| **26.3** | Fabric | Fabric Loader **0.19.5+** | Fabric API **0.169.4+26.3** |
+| **26.4** | Fabric | Fabric Loader **0.20.1+** | Fabric API **0.169.2+26.4** |
+| **26.4.1** | Fabric | Fabric Loader **0.20.1+** | Fabric API **0.169.5+26.4.1** |
+| **26.3** | Forge | Forge **66.1.11** | — |
+| **26.4** | Forge | Forge **67.0.7** | — |
+| **26.3** | NeoForge | NeoForge **26.3.0.119** | — |
+| **26.4** | NeoForge | NeoForge **26.4.0.34-beta** | — |
 
-### Fabric
+- **Java:** Java 25 or newer is required for every listed build.
+- **Client only:** Install the mod on the Minecraft client. A dedicated server does not need it.
+- **Fabric API:** Required for Fabric builds; use a version compatible with your Minecraft version and at least the version shown above.
+- **Mod Menu:** Optional on Fabric. If installed, it adds a shortcut to the Hold to Sprint settings screen. It is not required for the mod to work.
+- **Do not mix loaders:** Fabric, Forge, and NeoForge use separate JARs. A JAR built for one loader will not work on another.
 
-| Minecraft | Fabric Loader | Fabric API |
-|---|---:|---:|
-| **26.3** | 0.19.5 or newer | 0.169.4+26.3 or newer |
-| **26.4** | 0.20.1 or newer | 0.169.2+26.4 or newer |
-| **26.4.1** | 0.20.1 or newer | 0.169.5+26.4.1 or newer |
-
-[Mod Menu](https://modrinth.com/mod/modmenu) is optional. When installed, it adds an entry for opening the settings screen.
-
-### Forge
-
-| Minecraft | Forge |
-|---|---:|
-| **26.3** | 66.1.11 |
-| **26.4** | 67.0.7 |
-
-### NeoForge
-
-| Minecraft | NeoForge |
-|---|---:|
-| **26.3** | 26.3.0.119 |
-| **26.4** | 26.4.0.34-beta |
 
 ## Building from source
 
