@@ -38,5 +38,7 @@ jobs:
    - uses: actions/upload-artifact@v7
      with:
       name: holdtosprint-fabric-${{ matrix.minecraft }}
-      path: ${{ matrix.project }}/build/libs/
+      path: |
+       ${{ matrix.project }}/build/libs/*.jar
+       !${{ matrix.project }}/build/libs/*-sources.jar
       if-no-files-found: error
