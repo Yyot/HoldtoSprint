@@ -50,14 +50,15 @@ This is a client-side Fabric mod. It does not need to be installed on a server.
 |---|---:|---:|
 | **26.3** | 0.19.5 or newer | 0.169.4+26.3 or newer |
 | **26.4** | 0.20.1 or newer | 0.169.2+26.4 or newer |
+| **26.4.1** | 0.20.1 or newer | 0.169.5+26.4.1 or newer |
 
 - **Java:** 25 or newer
 - **Mod Menu:** Optional; adds a configuration entry to the Mod Menu screen.
-- Separate builds are provided for Minecraft 26.3 and 26.4. Install the JAR matching your Minecraft version.
+- Separate builds are provided for Minecraft 26.3, 26.4, and 26.4.1. Install the JAR matching your Minecraft version.
 
 ## Building from source
 
-The default Gradle properties target Minecraft 26.4.
+The default Gradle properties target Minecraft 26.4.1.
 
 **Windows**
 ```powershell
