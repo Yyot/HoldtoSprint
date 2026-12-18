@@ -1,6 +1,14 @@
+<div align="center">
+
+![Hold to Sprint](holdtosprint-pixel-icon.png)
+
 # Hold to Sprint
 
-**Hold to Sprint** is a lightweight, client-side Minecraft mod that automatically starts sprinting after you hold forward for a configurable delay. It adds a few quality-of-life options without changing Minecraft's normal movement controls.
+**A lightweight client-side Minecraft mod that starts sprinting after you hold forward.**
+
+</div>
+
+Hold to Sprint automatically starts sprinting after you hold forward for a configurable delay. It adds quality-of-life options without changing Minecraft's normal movement controls.
 
 ## Features
 
@@ -23,13 +31,13 @@ Default keybinds are listed under **Hold to Sprint** in **Options â†’ Controls â
 | **O** | Open Hold to Sprint Settings |
 | **Backspace** | Toggle Hold to Sprint ON/OFF |
 
-The settings screen has controls for the master toggle, sprint delay, wall reset, sneak/item reset, sprint-swimming, and auto run.
+The settings screen includes controls for the master toggle, sprint delay, wall reset, sneak/item reset, sprint-swimming, and auto run.
 
 Settings are saved to `config/holdtosprint.properties`.
 
 ## Compatibility
 
-Hold to Sprint **1.1.1** supports the Minecraft and loader combinations listed below. Choose the JAR that matches your exact Minecraft version and loader.
+Hold to Sprint **1.1.1** supports the Minecraft and loader combinations below. Install the JAR that matches your exact Minecraft version and mod loader.
 
 | Minecraft | Mod loader | Required loader version | Additional requirement |
 |---|---|---|---|
@@ -43,10 +51,16 @@ Hold to Sprint **1.1.1** supports the Minecraft and loader combinations listed b
 
 - **Java:** Java 25 or newer is required for every listed build.
 - **Client only:** Install the mod on the Minecraft client. A dedicated server does not need it.
-- **Fabric API:** Required for Fabric builds; use a version compatible with your Minecraft version and at least the version shown above.
+- **Fabric API:** Required for Fabric builds. Use a version compatible with your Minecraft version and at least the version shown above.
 - **Mod Menu:** Optional on Fabric. If installed, it adds a shortcut to the Hold to Sprint settings screen. It is not required for the mod to work.
-- **Do not mix loaders:** Fabric, Forge, and NeoForge use separate JARs. A JAR built for one loader will not work on another.
+- **Separate JARs:** Fabric, Forge, and NeoForge use different JARs. Do not install multiple loader variants together.
 
+## Installation
+
+1. Install the matching Minecraft mod loader.
+2. Download the JAR for your exact Minecraft version and loader.
+3. Place that single JAR in your Minecraft `mods` folder.
+4. For Fabric, also install a compatible Fabric API version.
 
 ## Building from source
 
