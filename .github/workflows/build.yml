@@ -1,5 +1,11 @@
 name: build
-on: [push, pull_request]
+on:
+ push:
+  branches: ["main","compat/multiloader-foundation"]
+  paths: ["src/**","fabric-1.21.11/**","build.gradle","settings.gradle","gradle.properties","LICENSE",".github/workflows/build.yml","gradlew","gradle/**"]
+ pull_request:
+  paths: ["src/**","fabric-1.21.11/**","build.gradle","settings.gradle","gradle.properties","LICENSE",".github/workflows/build.yml","gradlew","gradle/**"]
+ workflow_dispatch:
 concurrency:
  group: ${{ github.workflow }}-${{ github.ref }}
  cancel-in-progress: true
