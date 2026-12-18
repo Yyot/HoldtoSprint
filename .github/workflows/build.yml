@@ -14,6 +14,7 @@ jobs:
   runs-on: ubuntu-latest
   strategy:
    fail-fast: false
+   max-parallel: 2
    matrix:
     include:
      - {minecraft: "1.21.11", java: "21", project: "fabric-1.21.11", loader: "0.18.1", loom: "1.14-SNAPSHOT", fabric_api: "0.141.7+1.21.11", modmenu: "17.0.1"}
@@ -26,6 +27,8 @@ jobs:
    - uses: actions/setup-java@v6
      with: {distribution: temurin, java-version: "${{ matrix.java }}"}
    - uses: gradle/actions/setup-gradle@v6
+     with:
+      cache-read-only: ${{ github.event_name == 'pull_request' }}
    - run: chmod +x ./gradlew
    - name: Build Fabric mod
      shell: bash
