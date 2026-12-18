@@ -48,6 +48,12 @@ Mod Menu is optional and adds a configuration entry.
 | **26.3** | 26.3.0.119 |
 | **26.4** | 26.4.0.34-beta |
 
+### Forge
+
+| Minecraft | Forge |
+|---|---:|
+| **26.4** | 67.0.7 |
+
 ## Building from source
 
 The root Gradle project builds Fabric. Its default target is Minecraft 26.4.1.
@@ -62,11 +68,12 @@ The root Gradle project builds Fabric. Its default target is Minecraft 26.4.1.
 ./gradlew build
 ```
 
-Build NeoForge from its version-specific project:
+Build loader-specific projects:
 
 ```bash
 ./gradlew -p neoforge-26.3 clean build
 ./gradlew -p neoforge clean build
+./gradlew -p forge-26.4 clean build
 ```
 
 Built JARs are placed in each project's `build/libs/` directory.
