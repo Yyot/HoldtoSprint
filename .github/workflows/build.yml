@@ -17,6 +17,11 @@ jobs:
             loom: "1.19-SNAPSHOT"
             fabric_api: "0.169.2+26.4"
             modmenu: "22.0.0-rc.1"
+          - minecraft: "26.4.1"
+            loader: "0.20.1"
+            loom: "1.19-SNAPSHOT"
+            fabric_api: "0.169.5+26.4.1"
+            modmenu: "22.0.0-rc.1"
     name: Build Minecraft ${{ matrix.minecraft }}
     steps:
       - uses: actions/checkout@v7
