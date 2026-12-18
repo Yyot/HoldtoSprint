@@ -2,7 +2,7 @@ name: build
 on:
  push:
   branches: ["main","compat/multiloader-foundation"]
-  paths: ["common/**"]
+  paths: ["src/**", "fabric-1.21.11/**", "build.gradle", "settings.gradle", "gradle.properties", "LICENSE", ".github/workflows/build.yml", "gradlew", "gradle/**", "common/**"]
  pull_request:
   paths: ["common/**"]
  workflow_dispatch:

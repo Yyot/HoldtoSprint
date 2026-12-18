@@ -2,7 +2,7 @@ name: NeoForge build
 on:
  push:
   branches: ["main","compat/multiloader-foundation"]
-  paths: ["common/**"]
+  paths: ["neoforge-1.21.11/**", "neoforge-26.3/**", "neoforge-26.4/**", "neoforge-26.4.1/**", "neoforge/**", "common/**", "gradle/**", "gradlew", ".github/workflows/neoforge.yml"]
  pull_request:
   paths: ["common/**"]
  workflow_dispatch:
