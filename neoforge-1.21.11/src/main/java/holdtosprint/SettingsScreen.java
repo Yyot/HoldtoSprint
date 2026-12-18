@@ -1,0 +1,15 @@
+package holdtosprint;
+import java.util.function.BooleanSupplier;import net.minecraft.ChatFormatting;import net.minecraft.client.gui.components.AbstractSliderButton;import net.minecraft.client.gui.components.Button;import net.minecraft.client.gui.screens.Screen;import net.minecraft.network.chat.Component;
+final class SettingsScreen extends Screen{
+ private static final int W=250,H=24;private final Screen parent;private int x,y;
+ SettingsScreen(Screen p){super(Component.literal("Hold to Sprint"));parent=p;}
+ @Override protected void init(){x=width/2-W/2;y=Math.max(30,height/2-105);Button h=Button.builder(Component.literal("✦  HOLD TO SPRINT SETTINGS  ✦").withStyle(ChatFormatting.GOLD),b->{}).pos(x,y-26).size(W,20).build();h.active=false;addRenderableWidget(h);
+ toggle(x,y,"Hold to sprint",()->Config.enabled,()->Config.enabled=!Config.enabled);addRenderableWidget(new DelaySlider(x,y+H));
+ toggle(x,y+H*2,"Restart timer after wall",()->Config.resetOnWall,()->Config.resetOnWall=!Config.resetOnWall);toggle(x,y+H*3,"Restart after sneak/item",()->Config.resetOnStop,()->Config.resetOnStop=!Config.resetOnStop);toggle(x,y+H*4,"Sprint-swim",()->Config.swim,()->Config.swim=!Config.swim);toggle(x,y+H*5,"Auto run",()->Config.keepRunning,()->Config.keepRunning=!Config.keepRunning);
+ addRenderableWidget(Button.builder(Component.literal("Reset to defaults"),b->{Config.enabled=true;Config.delay=3;Config.resetOnWall=false;Config.resetOnStop=false;Config.swim=true;Config.keepRunning=false;Config.save();minecraft.setScreen(new SettingsScreen(parent));}).pos(x,y+H*6+2).size(W,20).build());
+ addRenderableWidget(Button.builder(Component.literal("Done"),b->onClose()).pos(x,y+H*7+2).size(W,20).build());Button f=Button.builder(Component.literal("Press any directional key (WASD) to stop auto run").withStyle(ChatFormatting.GRAY),b->{}).pos(x,y+H*8+4).size(W,20).build();f.active=false;addRenderableWidget(f);}
+ private void toggle(int x,int y,String n,BooleanSupplier s,Runnable r){addRenderableWidget(Button.builder(label(n,s.getAsBoolean()),b->{r.run();b.setMessage(label(n,s.getAsBoolean()));Config.save();}).pos(x,y).size(W,20).build());}
+ private static Component label(String n,boolean on){return Component.literal(n+": ").withStyle(ChatFormatting.WHITE).append(Component.literal(on?"ON":"OFF").withStyle(on?ChatFormatting.GREEN:ChatFormatting.DARK_RED));}
+ @Override public void onClose(){Config.save();minecraft.setScreen(parent);}@Override public void removed(){Config.save();}
+ private static final class DelaySlider extends AbstractSliderButton{DelaySlider(int x,int y){super(x,y,W,20,Component.literal(""),Config.delay/10);updateMessage();}@Override protected void updateMessage(){setMessage(Component.literal("Sprint delay: ").withStyle(ChatFormatting.WHITE).append(Component.literal(Config.delay+" seconds").withStyle(ChatFormatting.YELLOW)));}@Override protected void applyValue(){Config.delay=Math.round(value*20)/2.0;}}
+}

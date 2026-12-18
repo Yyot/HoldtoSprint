@@ -1,0 +1,11 @@
+plugins{id 'java';id 'net.minecraftforge.gradle' version '[7.0.17,8)'}
+version="${mod_version}-forge-${minecraft_version}"
+group=mod_group_id
+base{archivesName='holdtosprint'}
+java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+minecraft{runs{configureEach{workingDir=layout.projectDirectory.dir('run')};register('client')}}
+repositories{maven{url='https://maven.minecraftforge.net/'};mavenCentral()}
+dependencies{implementation "net.minecraftforge:forge:${minecraft_version}-${forge_version}"}
+tasks.withType(JavaCompile).configureEach{options.encoding='UTF-8';options.release=21}
+processResources{var p=[minecraft_version:minecraft_version,forge_version:forge_version,forge_spec_version:forge_spec_version,mod_id:mod_id,mod_name:mod_name,mod_license:mod_license,mod_version:mod_version];inputs.properties p;filesMatching(['META-INF/mods.toml']){expand p}}
+jar{manifest{attributes(['Specification-Title':mod_id,'Specification-Vendor':'Hold to Sprint','Specification-Version':'1','Implementation-Title':project.name,'Implementation-Version':project.jar.archiveVersion])};from('../LICENSE'){rename{"${it}_${base.archivesName.get()}"}}}
