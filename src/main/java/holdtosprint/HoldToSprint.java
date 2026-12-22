@@ -26,6 +26,7 @@ public class HoldToSprint implements ClientModInitializer {
     private boolean previousDown;
     private boolean previousLeft;
     private boolean previousRight;
+    private boolean waitForDirectionalRelease;
 
     @Override
     public void onInitializeClient() {
