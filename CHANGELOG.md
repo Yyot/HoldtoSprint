@@ -1,3 +1,15 @@
+# Hold to Sprint 1.1.2
+
+## Fixes
+- Fixed Auto run repeatedly cancelling and reactivating while directional movement remains held; it now waits for directional input to be released before restarting the hold timer.
+- Corrected the Controls keybinding category localization so it displays as “Hold to Sprint”.
+- Applied the behavior and localization fixes across the supported Fabric, Forge, and NeoForge targets.
+
+## Compatibility
+- Retains Fabric support for Minecraft 26.3, 26.4, and 26.4.1.
+- Retains Forge support for Minecraft 26.3 and 26.4.
+- Retains NeoForge support for Minecraft 26.3 and 26.4.
+
 # Hold to Sprint 1.1.1
 
 ## Compatibility
