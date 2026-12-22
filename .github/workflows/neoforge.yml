@@ -4,7 +4,7 @@ on:
   push:
     branches: ["main", "compat/multiloader-foundation", "feature/minecraft-26.4.1-all-loaders"]
     paths:
-      - "neoforge/**",
+      - "neoforge/**"
       - "neoforge-26.4.1/**"
       - "neoforge-26.3/**"
       - ".github/workflows/neoforge.yml"
@@ -12,7 +12,7 @@ on:
       - "gradle/**"
   pull_request:
     paths:
-      - "neoforge/**",
+      - "neoforge/**"
       - "neoforge-26.4.1/**"
       - "neoforge-26.3/**"
       - ".github/workflows/neoforge.yml"
