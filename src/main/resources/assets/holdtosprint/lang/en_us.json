@@ -14,5 +14,5 @@
   "screen.holdtosprint.footer": "Press any directional key (WASD) to stop auto run",
   "screen.holdtosprint.state_on": "ON",
   "screen.holdtosprint.state_off": "OFF",
-  "key.categories.holdtosprint.controls": "Hold to Sprint"
+  "key.categories.holdtosprint.hold_to_sprint": "Hold to Sprint"
 }
