@@ -13,12 +13,13 @@ import net.minecraftforge.event.TickEvent;
 
 final class HoldToSprintClient {
     private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
-            Identifier.fromNamespaceAndPath("holdtosprint", "controls"));
+            Identifier.fromNamespaceAndPath("holdtosprint", "hold_to_sprint"));
 
     private static KeyMapping openSettingsKey;
     private static KeyMapping toggleKey;
     private static int held;
     private static boolean keepRunningActive;
+    private static boolean waitForDirectionalRelease;
     private static boolean previousUp;
     private static boolean previousDown;
     private static boolean previousLeft;
@@ -60,6 +61,8 @@ final class HoldToSprintClient {
         if (player == null) {
             held = 0;
             keepRunningActive = false;
+            waitForDirectionalRelease = false;
+            previousUp = previousDown = previousLeft = previousRight = false;
             return;
         }
 
@@ -70,6 +73,7 @@ final class HoldToSprintClient {
 
         boolean directionalPressed = (up && !previousUp) || (down && !previousDown)
                 || (left && !previousLeft) || (right && !previousRight);
+        boolean directionalInput = up || down || left || right;
         previousUp = up;
         previousDown = down;
         previousLeft = left;
@@ -78,17 +82,33 @@ final class HoldToSprintClient {
         if (!Config.enabled) {
             held = 0;
             keepRunningActive = false;
+            waitForDirectionalRelease = false;
             return;
         }
 
         if (keepRunningActive) {
-            if (!Config.keepRunning || directionalPressed) {
+            if (!Config.keepRunning) {
                 keepRunningActive = false;
                 held = 0;
+                waitForDirectionalRelease = false;
+                return;
+            }
+            if (directionalPressed) {
+                keepRunningActive = false;
+                held = 0;
+                waitForDirectionalRelease = directionalInput;
                 return;
             }
             player.setSprinting(true);
             return;
+        }
+
+        if (waitForDirectionalRelease) {
+            if (directionalInput) {
+                return;
+            }
+            waitForDirectionalRelease = false;
+            held = 0;
         }
 
         if (!up) {
