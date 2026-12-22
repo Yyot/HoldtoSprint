@@ -46,8 +46,10 @@ Hold to Sprint **1.1.2** supports the Minecraft and loader combinations below. I
 | **26.4.1** | Fabric | Fabric Loader **0.20.1+** | Fabric API **0.169.5+26.4.1** |
 | **26.3** | Forge | Forge **66.1.11** | — |
 | **26.4** | Forge | Forge **67.0.7** | — |
+| **26.4.1** | Forge | Forge **68.0.0** | — |
 | **26.3** | NeoForge | NeoForge **26.3.0.119** | — |
 | **26.4** | NeoForge | NeoForge **26.4.0.34-beta** | — |
+| **26.4.1** | NeoForge | NeoForge **26.4.1.0-beta** | — |
 
 - **Java:** Java 25 or newer is required for every listed build.
 - **Client only:** Install the mod on the Minecraft client. A dedicated server does not need it.
