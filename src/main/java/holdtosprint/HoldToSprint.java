@@ -16,7 +16,7 @@ public class HoldToSprint implements ClientModInitializer {
     static Minecraft client;
 
     private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
-            Identifier.fromNamespaceAndPath("holdtosprint", "controls"));
+            Identifier.fromNamespaceAndPath("holdtosprint", "hold_to_sprint"));
 
     private KeyMapping openSettingsKey;
     private KeyMapping toggleKey;
@@ -67,6 +67,8 @@ public class HoldToSprint implements ClientModInitializer {
         if (player == null) {
             held = 0;
             keepRunningActive = false;
+            waitForDirectionalRelease = false;
+            previousUp = previousDown = previousLeft = previousRight = false;
             return;
         }
 
@@ -77,6 +79,7 @@ public class HoldToSprint implements ClientModInitializer {
 
         boolean directionalPressed = (up && !previousUp) || (down && !previousDown)
                 || (left && !previousLeft) || (right && !previousRight);
+        boolean directionalInput = up || down || left || right;
 
         previousUp = up;
         previousDown = down;
@@ -86,17 +89,33 @@ public class HoldToSprint implements ClientModInitializer {
         if (!Config.enabled) {
             held = 0;
             keepRunningActive = false;
+            waitForDirectionalRelease = false;
             return;
         }
 
         if (keepRunningActive) {
-            if (!Config.keepRunning || directionalPressed) {
+            if (!Config.keepRunning) {
                 keepRunningActive = false;
                 held = 0;
+                waitForDirectionalRelease = false;
+                return;
+            }
+            if (directionalPressed) {
+                keepRunningActive = false;
+                held = 0;
+                waitForDirectionalRelease = directionalInput;
                 return;
             }
             player.setSprinting(true);
             return;
+        }
+
+        if (waitForDirectionalRelease) {
+            if (directionalInput) {
+                return;
+            }
+            waitForDirectionalRelease = false;
+            held = 0;
         }
 
         if (!up) {
