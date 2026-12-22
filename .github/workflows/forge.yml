@@ -2,17 +2,19 @@ name: Forge build
 
 on:
   push:
-    branches: ["main", "compat/multiloader-foundation"]
+    branches: ["main", "compat/multiloader-foundation", "feature/minecraft-26.4.1-all-loaders"]
     paths:
       - "forge-26.3/**"
-      - "forge-26.4/**"
+      - "forge-26.4/**",
+      - "forge-26.4.1/**"
       - ".github/workflows/forge.yml"
       - "gradlew"
       - "gradle/**"
   pull_request:
     paths:
       - "forge-26.3/**"
-      - "forge-26.4/**"
+      - "forge-26.4/**",
+      - "forge-26.4.1/**"
       - ".github/workflows/forge.yml"
       - "gradlew"
       - "gradle/**"
@@ -34,6 +36,9 @@ jobs:
           - minecraft: "26.4"
             project: "forge-26.4"
             forge: "67.0.7"
+          - minecraft: "26.4.1"
+            project: "forge-26.4.1"
+            forge: "68.0.0"
     name: Forge Minecraft ${{ matrix.minecraft }}
     steps:
       - uses: actions/checkout@v7

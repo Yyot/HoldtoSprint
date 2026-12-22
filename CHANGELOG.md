@@ -7,8 +7,8 @@
 
 ## Compatibility
 - Retains Fabric support for Minecraft 26.3, 26.4, and 26.4.1.
-- Retains Forge support for Minecraft 26.3 and 26.4.
-- Retains NeoForge support for Minecraft 26.3 and 26.4.
+- Adds Forge support for Minecraft 26.4.1 (Forge 68.0.0); retains 26.3 and 26.4.
+- Adds NeoForge support for Minecraft 26.4.1 (NeoForge 26.4.1.0-beta); retains 26.3 and 26.4.
 
 # Hold to Sprint 1.1.1
 

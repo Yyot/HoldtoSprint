@@ -37,7 +37,7 @@ Settings are saved to `config/holdtosprint.properties`.
 
 ## Compatibility
 
-Hold to Sprint **1.1.1** supports the Minecraft and loader combinations below. Install the JAR that matches your exact Minecraft version and mod loader.
+Hold to Sprint **1.1.2** supports the Minecraft and loader combinations below. Install the JAR that matches your exact Minecraft version and mod loader.
 
 | Minecraft | Mod loader | Required loader version | Additional requirement |
 |---|---|---|---|
@@ -87,12 +87,14 @@ Use the Gradle wrapper from the repository root:
 ```bash
 ./gradlew -p forge-26.3 clean build
 ./gradlew -p forge-26.4 clean build
+./gradlew -p forge-26.4.1 clean build
 ```
 
 **NeoForge**
 ```bash
 ./gradlew -p neoforge-26.3 clean build
 ./gradlew -p neoforge clean build
+./gradlew -p neoforge-26.4.1 clean build
 ```
 
 On Windows, use `gradlew.bat` instead of `./gradlew`.
