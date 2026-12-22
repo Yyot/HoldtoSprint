@@ -5,7 +5,7 @@ on:
     branches: ["main", "compat/multiloader-foundation", "feature/minecraft-26.4.1-all-loaders"]
     paths:
       - "forge-26.3/**"
-      - "forge-26.4/**",
+      - "forge-26.4/**"
       - "forge-26.4.1/**"
       - ".github/workflows/forge.yml"
       - "gradlew"
@@ -13,7 +13,7 @@ on:
   pull_request:
     paths:
       - "forge-26.3/**"
-      - "forge-26.4/**",
+      - "forge-26.4/**"
       - "forge-26.4.1/**"
       - ".github/workflows/forge.yml"
       - "gradlew"
