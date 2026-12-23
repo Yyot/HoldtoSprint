@@ -22,6 +22,7 @@ public class HoldToSprint implements ClientModInitializer {
     private KeyMapping toggleKey;
     private int held;
     private boolean keepRunningActive;
+    private boolean sprintRequested;
     private boolean previousUp;
     private boolean previousDown;
     private boolean previousLeft;
@@ -68,6 +69,7 @@ public class HoldToSprint implements ClientModInitializer {
         if (player == null) {
             held = 0;
             keepRunningActive = false;
+            sprintRequested = false;
             waitForDirectionalRelease = false;
             previousUp = previousDown = previousLeft = previousRight = false;
             return;
@@ -90,6 +92,7 @@ public class HoldToSprint implements ClientModInitializer {
         if (!Config.enabled) {
             held = 0;
             keepRunningActive = false;
+            sprintRequested = false;
             waitForDirectionalRelease = false;
             return;
         }
@@ -98,16 +101,19 @@ public class HoldToSprint implements ClientModInitializer {
             if (!Config.keepRunning) {
                 keepRunningActive = false;
                 held = 0;
+                sprintRequested = false;
                 waitForDirectionalRelease = false;
                 return;
             }
             if (directionalPressed) {
                 keepRunningActive = false;
                 held = 0;
+                sprintRequested = false;
                 waitForDirectionalRelease = directionalInput;
                 return;
             }
-            player.setSprinting(true);
+            // Do not reassert sprint every client tick: multiplayer server corrections
+            // must be allowed to settle instead of fighting repeated client requests.
             return;
         }
 
@@ -116,15 +122,20 @@ public class HoldToSprint implements ClientModInitializer {
                 return;
             }
             waitForDirectionalRelease = false;
+            sprintRequested = false;
             held = 0;
         }
 
         if (!up) {
             held = 0;
+            sprintRequested = false;
             return;
         }
 
         boolean interrupted = player.isShiftKeyDown() || player.isUsingItem();
+        if (interrupted || player.horizontalCollision) {
+            sprintRequested = false;
+        }
         if ((interrupted && Config.resetOnStop) || (player.horizontalCollision && Config.resetOnWall)) {
             held = 0;
             return;
@@ -137,8 +148,12 @@ public class HoldToSprint implements ClientModInitializer {
 
         boolean hasFood = player.getFoodData().getFoodLevel() > 6 || player.getAbilities().mayfly;
         boolean waterOk = !player.isInWater() || (Config.swim && player.isUnderWater());
-        if (hasFood && waterOk && !interrupted && !player.isSprinting() && !player.horizontalCollision) {
+        if (!hasFood || !waterOk) {
+            sprintRequested = false;
+        }
+        if (hasFood && waterOk && !interrupted && !sprintRequested && !player.isSprinting() && !player.horizontalCollision) {
             player.setSprinting(true);
+            sprintRequested = true;
             if (Config.keepRunning) {
                 keepRunningActive = true;
             }
