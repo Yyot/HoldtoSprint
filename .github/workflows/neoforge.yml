@@ -2,9 +2,10 @@ name: NeoForge build
 
 on:
   push:
-    branches: ["main", "compat/multiloader-foundation"]
+    branches: ["main", "compat/multiloader-foundation", "feature/minecraft-26.4.1-all-loaders"]
     paths:
       - "neoforge/**"
+      - "neoforge-26.4.1/**"
       - "neoforge-26.3/**"
       - ".github/workflows/neoforge.yml"
       - "gradlew"
@@ -12,6 +13,7 @@ on:
   pull_request:
     paths:
       - "neoforge/**"
+      - "neoforge-26.4.1/**"
       - "neoforge-26.3/**"
       - ".github/workflows/neoforge.yml"
       - "gradlew"
@@ -32,6 +34,8 @@ jobs:
             project: "neoforge-26.3"
           - minecraft: "26.4"
             project: "neoforge"
+          - minecraft: "26.4.1"
+            project: "neoforge-26.4.1"
     name: NeoForge Minecraft ${{ matrix.minecraft }}
     steps:
       - uses: actions/checkout@v7

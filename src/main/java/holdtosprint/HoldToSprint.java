@@ -16,16 +16,18 @@ public class HoldToSprint implements ClientModInitializer {
     static Minecraft client;
 
     private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
-            Identifier.fromNamespaceAndPath("holdtosprint", "controls"));
+            Identifier.fromNamespaceAndPath("holdtosprint", "hold_to_sprint"));
 
     private KeyMapping openSettingsKey;
     private KeyMapping toggleKey;
     private int held;
     private boolean keepRunningActive;
+    private boolean sprintRequested;
     private boolean previousUp;
     private boolean previousDown;
     private boolean previousLeft;
     private boolean previousRight;
+    private boolean waitForDirectionalRelease;
 
     @Override
     public void onInitializeClient() {
@@ -67,6 +69,9 @@ public class HoldToSprint implements ClientModInitializer {
         if (player == null) {
             held = 0;
             keepRunningActive = false;
+            sprintRequested = false;
+            waitForDirectionalRelease = false;
+            previousUp = previousDown = previousLeft = previousRight = false;
             return;
         }
 
@@ -77,6 +82,7 @@ public class HoldToSprint implements ClientModInitializer {
 
         boolean directionalPressed = (up && !previousUp) || (down && !previousDown)
                 || (left && !previousLeft) || (right && !previousRight);
+        boolean directionalInput = up || down || left || right;
 
         previousUp = up;
         previousDown = down;
@@ -86,25 +92,50 @@ public class HoldToSprint implements ClientModInitializer {
         if (!Config.enabled) {
             held = 0;
             keepRunningActive = false;
+            sprintRequested = false;
+            waitForDirectionalRelease = false;
             return;
         }
 
         if (keepRunningActive) {
-            if (!Config.keepRunning || directionalPressed) {
+            if (!Config.keepRunning) {
                 keepRunningActive = false;
                 held = 0;
+                sprintRequested = false;
+                waitForDirectionalRelease = false;
                 return;
             }
-            player.setSprinting(true);
+            if (directionalPressed) {
+                keepRunningActive = false;
+                held = 0;
+                sprintRequested = false;
+                waitForDirectionalRelease = directionalInput;
+                return;
+            }
+            // Do not reassert sprint every client tick: multiplayer server corrections
+            // must be allowed to settle instead of fighting repeated client requests.
             return;
+        }
+
+        if (waitForDirectionalRelease) {
+            if (directionalInput) {
+                return;
+            }
+            waitForDirectionalRelease = false;
+            sprintRequested = false;
+            held = 0;
         }
 
         if (!up) {
             held = 0;
+            sprintRequested = false;
             return;
         }
 
         boolean interrupted = player.isShiftKeyDown() || player.isUsingItem();
+        if (interrupted || player.horizontalCollision) {
+            sprintRequested = false;
+        }
         if ((interrupted && Config.resetOnStop) || (player.horizontalCollision && Config.resetOnWall)) {
             held = 0;
             return;
@@ -117,8 +148,12 @@ public class HoldToSprint implements ClientModInitializer {
 
         boolean hasFood = player.getFoodData().getFoodLevel() > 6 || player.getAbilities().mayfly;
         boolean waterOk = !player.isInWater() || (Config.swim && player.isUnderWater());
-        if (hasFood && waterOk && !interrupted && !player.isSprinting() && !player.horizontalCollision) {
+        if (!hasFood || !waterOk) {
+            sprintRequested = false;
+        }
+        if (hasFood && waterOk && !interrupted && !sprintRequested && !player.isSprinting() && !player.horizontalCollision) {
             player.setSprinting(true);
+            sprintRequested = true;
             if (Config.keepRunning) {
                 keepRunningActive = true;
             }
