@@ -69,6 +69,7 @@ public class HoldToSprint implements ClientModInitializer {
         if (player == null) {
             held = 0;
             keepRunningActive = false;
+            minecraft.options.keyUp.setDown(false);
             sprintRequested = false;
             waitForDirectionalRelease = false;
             previousUp = previousDown = previousLeft = previousRight = false;
@@ -92,28 +93,33 @@ public class HoldToSprint implements ClientModInitializer {
         if (!Config.enabled) {
             held = 0;
             keepRunningActive = false;
+            minecraft.options.keyUp.setDown(false);
             sprintRequested = false;
             waitForDirectionalRelease = false;
             return;
         }
 
         if (keepRunningActive) {
-            if (!Config.keepRunning) {
+            if (!Config.keepRunning || minecraft.gui.screen() != null || !player.isAlive()
+                    || player.horizontalCollision) {
                 keepRunningActive = false;
+                minecraft.options.keyUp.setDown(false);
                 held = 0;
                 sprintRequested = false;
                 waitForDirectionalRelease = false;
                 return;
             }
-            if (directionalPressed) {
+            // Auto Run owns only the forward key. Any other WASD direction cancels it.
+            if (down || left || right) {
                 keepRunningActive = false;
+                minecraft.options.keyUp.setDown(false);
                 held = 0;
                 sprintRequested = false;
-                waitForDirectionalRelease = directionalInput;
+                waitForDirectionalRelease = true;
                 return;
             }
-            // Do not reassert sprint every client tick: multiplayer server corrections
-            // must be allowed to settle instead of fighting repeated client requests.
+            // Reassert forward input after the physical W key is released.
+            minecraft.options.keyUp.setDown(true);
             return;
         }
 
