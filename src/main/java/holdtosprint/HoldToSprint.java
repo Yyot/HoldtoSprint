@@ -160,9 +160,14 @@ public class HoldToSprint implements ClientModInitializer {
         if (hasFood && waterOk && !interrupted && !sprintRequested && !player.isSprinting() && !player.horizontalCollision) {
             player.setSprinting(true);
             sprintRequested = true;
-            if (Config.keepRunning) {
-                keepRunningActive = true;
-            }
+        }
+
+        // Auto Run is continuous forward movement, not just a sprint-state toggle.
+        // Start it after the configured forward-input delay even if the player was
+        // already sprinting or cannot currently sprint due to hunger/water.
+        if (Config.keepRunning && !interrupted && !player.horizontalCollision) {
+            keepRunningActive = true;
+            minecraft.options.keyUp.setDown(true);
         }
     }
 }
