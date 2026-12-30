@@ -59,7 +59,7 @@ final class SettingsScreen extends Screen {
                 .pos(buttonX, firstRowY + ROW_HEIGHT * 7 + 2).size(BUTTON_WIDTH, 20).build());
 
         Button footer = Button.builder(
-                Component.literal("Press any directional key (WASD) to stop auto run")
+                Component.literal("Press A, S, or D to stop auto run")
                         .withStyle(ChatFormatting.GRAY),
                 button -> { })
                 .pos(buttonX, firstRowY + ROW_HEIGHT * 8 + 4).size(BUTTON_WIDTH, 20).build();
