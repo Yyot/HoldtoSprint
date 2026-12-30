@@ -92,8 +92,7 @@ final class HoldToSprintClient {
         }
 
         if (keepRunningActive) {
-            if (!Config.keepRunning || minecraft.gui.screen() != null || !player.isAlive()
-                    || player.horizontalCollision) {
+            if (!Config.keepRunning || minecraft.gui.screen() != null || !player.isAlive()) {
                 keepRunningActive = false;
                 minecraft.options.keyUp.setDown(false);
                 held = 0;
@@ -134,7 +133,7 @@ final class HoldToSprintClient {
         if (interrupted || player.horizontalCollision) {
             sprintRequested = false;
         }
-        if ((interrupted && Config.resetOnStop) || (player.horizontalCollision && Config.resetOnWall)) {
+        if ((interrupted && Config.resetOnStop) || (player.horizontalCollision && Config.resetOnWall && !Config.keepRunning)) {
             held = 0;
             return;
         }
@@ -157,7 +156,7 @@ final class HoldToSprintClient {
         // Auto Run is movement, not merely a sprint-state toggle. Start it after the
         // configured forward-input delay even if the player was already sprinting
         // (or cannot currently sprint because of hunger or water conditions).
-        if (Config.keepRunning && !interrupted && !player.horizontalCollision) {
+        if (Config.keepRunning && !interrupted) {
             keepRunningActive = true;
             minecraft.options.keyUp.setDown(true);
         }
