@@ -155,7 +155,14 @@ final class HoldToSprintClient {
         if (hasFood && waterOk && !interrupted && !sprintRequested && !player.isSprinting() && !player.horizontalCollision) {
             player.setSprinting(true);
             sprintRequested = true;
-            if (Config.keepRunning) keepRunningActive = true;
+        }
+
+        // Auto Run is movement, not merely a sprint-state toggle. Start it after the
+        // configured forward-input delay even if the player was already sprinting
+        // (or cannot currently sprint because of hunger or water conditions).
+        if (Config.keepRunning && !interrupted && !player.horizontalCollision) {
+            keepRunningActive = true;
+            minecraft.options.keyUp.setDown(true);
         }
     }
 }
