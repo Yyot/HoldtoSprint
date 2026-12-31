@@ -46,7 +46,7 @@ public class HoldToSprint implements ClientModInitializer {
     private boolean isPhysicalKeyDown(Minecraft minecraft, KeyMapping mapping) {
         InputConstants.Key key = mapping.getKey();
         return key.getType() == InputConstants.Type.KEYSYM
-                && InputConstants.isKeyDown(minecraft.getWindow(), key.getValue());
+                && InputConstants.isKeyDown(minecraft.getWindow().getWindow(), key.getValue());
     }
 
     private void releaseAutoRunForward(Minecraft minecraft) {
