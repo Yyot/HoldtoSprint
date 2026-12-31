@@ -21,6 +21,7 @@ final class HoldToSprintClient {
     private static boolean keepRunningActive;
     private static boolean sprintRequested;
     private static boolean waitForDirectionalRelease;
+    private static boolean autoRunOwnsForwardKey;
     private static boolean previousUp;
     private static boolean previousDown;
     private static boolean previousLeft;
@@ -38,6 +39,14 @@ final class HoldToSprintClient {
         event.register(toggleKey);
     }
 
+    private static void releaseAutoRunForward(Minecraft minecraft) {
+        if (autoRunOwnsForwardKey) {
+            // Release only the forward state introduced by Auto Run.
+            minecraft.options.keyUp.setDown(false);
+            autoRunOwnsForwardKey = false;
+        }
+    }
+
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
 
@@ -52,7 +61,10 @@ final class HoldToSprintClient {
         if (toggleKey != null) {
             while (toggleKey.consumeClick()) {
                 Config.enabled = !Config.enabled;
-                if (!Config.enabled) keepRunningActive = false;
+                if (!Config.enabled) {
+                    keepRunningActive = false;
+                    releaseAutoRunForward(minecraft);
+                }
                 Config.save();
 
                 Component status = Component.literal("Hold to Sprint: " + (Config.enabled ? "ON" : "OFF"))
@@ -65,21 +77,20 @@ final class HoldToSprintClient {
         if (player == null) {
             held = 0;
             keepRunningActive = false;
-            minecraft.options.keyUp.setDown(false);
+            releaseAutoRunForward(minecraft);
             sprintRequested = false;
             waitForDirectionalRelease = false;
             previousUp = previousDown = previousLeft = previousRight = false;
             return;
         }
 
-        boolean up = minecraft.options.keyUp.isDown();
+        boolean physicalUp = minecraft.options.keyUp.isDown() && !autoRunOwnsForwardKey;
         boolean down = minecraft.options.keyDown.isDown();
         boolean left = minecraft.options.keyLeft.isDown();
         boolean right = minecraft.options.keyRight.isDown();
-
-        boolean directionalPressed = (up && !previousUp) || (down && !previousDown)
-                || (left && !previousLeft) || (right && !previousRight);
+        boolean up = physicalUp || autoRunOwnsForwardKey;
         boolean directionalInput = up || down || left || right;
+
         previousUp = up;
         previousDown = down;
         previousLeft = left;
@@ -88,32 +99,44 @@ final class HoldToSprintClient {
         if (!Config.enabled) {
             held = 0;
             keepRunningActive = false;
-            minecraft.options.keyUp.setDown(false);
+            releaseAutoRunForward(minecraft);
             sprintRequested = false;
             waitForDirectionalRelease = false;
+            // Leave vanilla movement and sprint input untouched while disabled.
             return;
         }
 
         if (keepRunningActive) {
             if (!Config.keepRunning || minecraft.gui.screen() != null || !player.isAlive()) {
                 keepRunningActive = false;
-                minecraft.options.keyUp.setDown(false);
+                releaseAutoRunForward(minecraft);
                 held = 0;
                 sprintRequested = false;
                 waitForDirectionalRelease = false;
                 return;
             }
-            // Auto Run owns only the forward key. Any other WASD direction cancels it.
+            // Other WASD directions cancel Auto Run without taking ownership of W.
             if (down || left || right) {
                 keepRunningActive = false;
-                minecraft.options.keyUp.setDown(false);
+                releaseAutoRunForward(minecraft);
                 held = 0;
                 sprintRequested = false;
                 waitForDirectionalRelease = true;
                 return;
             }
-            // Reassert forward input after the physical W key is released.
+
+            // Auto Run owns forward only while physical W is not held.
             minecraft.options.keyUp.setDown(true);
+            autoRunOwnsForwardKey = !physicalUp;
+            boolean interrupted = player.isShiftKeyDown() || player.isUsingItem();
+            boolean hasFood = player.getFoodData().getFoodLevel() > 6 || player.getAbilities().mayfly;
+            boolean waterOk = !player.isInWater() || (Config.swim && player.isUnderWater());
+            if (hasFood && waterOk && !interrupted && !player.horizontalCollision) {
+                player.setSprinting(true);
+                sprintRequested = true;
+            } else {
+                sprintRequested = false;
+            }
             return;
         }
 
@@ -126,7 +149,7 @@ final class HoldToSprintClient {
             held = 0;
         }
 
-        if (!up) {
+        if (!physicalUp) {
             held = 0;
             sprintRequested = false;
             return;
@@ -162,6 +185,11 @@ final class HoldToSprintClient {
         if (Config.keepRunning && !interrupted) {
             keepRunningActive = true;
             minecraft.options.keyUp.setDown(true);
+            autoRunOwnsForwardKey = !physicalUp;
+            if (hasFood && waterOk && !player.horizontalCollision) {
+                player.setSprinting(true);
+                sprintRequested = true;
+            }
         }
     }
 }
