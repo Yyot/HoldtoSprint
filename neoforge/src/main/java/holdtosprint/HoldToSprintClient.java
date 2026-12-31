@@ -126,8 +126,14 @@ final class HoldToSprintClient {
             }
 
             // Auto Run owns forward only while physical W is not held.
-            minecraft.options.keyUp.setDown(true);
-            autoRunOwnsForwardKey = !physicalUp;
+            if (physicalUp) {
+                // The physical W key already supplies forward input; do not latch it
+                // as synthetic input when the player releases W.
+                autoRunOwnsForwardKey = false;
+            } else {
+                minecraft.options.keyUp.setDown(true);
+                autoRunOwnsForwardKey = true;
+            }
             boolean interrupted = player.isShiftKeyDown() || player.isUsingItem();
             boolean hasFood = player.getFoodData().getFoodLevel() > 6 || player.getAbilities().mayfly;
             boolean waterOk = !player.isInWater() || (Config.swim && player.isUnderWater());
@@ -184,8 +190,14 @@ final class HoldToSprintClient {
         // (or cannot currently sprint because of hunger or water conditions).
         if (Config.keepRunning && !interrupted) {
             keepRunningActive = true;
-            minecraft.options.keyUp.setDown(true);
-            autoRunOwnsForwardKey = !physicalUp;
+            if (physicalUp) {
+                // The physical W key already supplies forward input; do not latch it
+                // as synthetic input when the player releases W.
+                autoRunOwnsForwardKey = false;
+            } else {
+                minecraft.options.keyUp.setDown(true);
+                autoRunOwnsForwardKey = true;
+            }
             if (hasFood && waterOk && !player.horizontalCollision) {
                 player.setSprinting(true);
                 sprintRequested = true;
