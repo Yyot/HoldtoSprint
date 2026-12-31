@@ -1,7 +1,5 @@
 package holdtosprint;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -43,17 +41,10 @@ public class HoldToSprint implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
-    private boolean isPhysicalKeyDown(Minecraft minecraft, KeyMapping mapping) {
-        InputConstants.Key key = mapping.getKey();
-        return key.getType() == InputConstants.Type.KEYSYM
-                && InputConstants.isKeyDown(minecraft.getWindow().getWindow(), key.getValue());
-    }
-
     private void releaseAutoRunForward(Minecraft minecraft) {
         if (autoRunOwnsForwardKey) {
-            // Restore the actual keyboard state rather than blindly releasing W.
-            // This preserves a physically held W when Auto Run is cancelled/disabled.
-            minecraft.options.keyUp.setDown(isPhysicalKeyDown(minecraft, minecraft.options.keyUp));
+            // Release only the forward state that Auto Run introduced.
+            minecraft.options.keyUp.setDown(false);
             autoRunOwnsForwardKey = false;
         }
     }
@@ -93,7 +84,7 @@ public class HoldToSprint implements ClientModInitializer {
             return;
         }
 
-        boolean physicalUp = isPhysicalKeyDown(minecraft, minecraft.options.keyUp);
+        boolean physicalUp = minecraft.options.keyUp.isDown() && !autoRunOwnsForwardKey;
         boolean down = minecraft.options.keyDown.isDown();
         boolean left = minecraft.options.keyLeft.isDown();
         boolean right = minecraft.options.keyRight.isDown();
