@@ -1,0 +1,107 @@
+name: Publish to CurseForge
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: "Exact commit SHA whose nine successful build artifacts should be published"
+        required: true
+        type: string
+      release_type:
+        description: "CurseForge release channel"
+        required: true
+        default: beta
+        type: choice
+        options:
+          - alpha
+          - beta
+          - release
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  publish:
+    name: Verify builds and publish nine JARs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify all nine build jobs succeeded for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "source_sha must be a full 40-character commit SHA"; exit 1; }
+          for workflow in build.yml forge.yml neoforge.yml; do
+            runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --commit "$SOURCE_SHA" --json databaseId,status,conclusion,headSha --limit 20)"
+            run_id="$(jq -r --arg sha "$SOURCE_SHA" '[.[] | select(.headSha == $sha and .status == "completed" and .conclusion == "success")] | sort_by(.databaseId) | last | .databaseId // empty' <<< "$runs")"
+            if [[ -z "$run_id" ]]; then
+              echo "No successful completed $workflow run found for $SOURCE_SHA"
+              exit 1
+            fi
+            case "$workflow" in
+              build.yml) echo "FABRIC_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+              forge.yml) echo "FORGE_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+              neoforge.yml) echo "NEOFORGE_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+            esac
+          done
+          echo "All three loader workflows have successful runs for $SOURCE_SHA."
+
+      - name: Download the nine build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-artifacts
+          gh run download "$FABRIC_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/fabric
+          gh run download "$FORGE_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/forge
+          gh run download "$NEOFORGE_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/neoforge
+          count="$(find release-artifacts -type f -name '*.jar' | wc -l)"
+          echo "Found $count JAR files."
+          [[ "$count" -eq 9 ]] || { echo "Expected exactly nine JARs; refusing to publish."; exit 1; }
+
+      - name: Upload each JAR to CurseForge
+        env:
+          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+          CURSEFORGE_PROJECT_ID: "1876273"
+          RELEASE_TYPE: ${{ inputs.release_type }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ -n "$CURSEFORGE_API_TOKEN" ]] || { echo "Missing repository secret CURSEFORGE_API_TOKEN"; exit 1; }
+          changelog="$(cat <<'EOF'
+          Hold to Sprint update
+
+          - Refined the settings screen layout and vertical balance.
+          - Grouped secondary settings into compact side-by-side pairs.
+          - Kept the primary toggle and delay slider full-width.
+          - Improved visual spacing and presentation across supported loaders and Minecraft versions.
+          - Preserved existing sprint and auto-run behavior.
+          EOF
+          )"
+
+          for jar in $(find release-artifacts -type f -name '*.jar' | sort); do
+            filename="$(basename "$jar")"
+            case "$jar" in
+              *fabric*|*Fabric*) loader="Fabric" ;;
+              *forge*|*Forge*) loader="Forge" ;;
+              *neoforge*|*NeoForge*) loader="NeoForge" ;;
+              *) echo "Cannot identify loader for $jar"; exit 1 ;;
+            esac
+            case "$filename $jar" in
+              *26.3*) mc="26.3" ;;
+              *26.4.1*) mc="26.4.1" ;;
+              *26.4*) mc="26.4" ;;
+              *) echo "Cannot identify Minecraft version for $jar"; exit 1 ;;
+            esac
+            metadata="$(jq -n --arg name "Hold to Sprint 1.1.3 - $loader - Minecraft $mc" --arg changelog "$changelog" --arg release "$RELEASE_TYPE" --arg mc "$mc" --arg loader "$loader" '{displayName:$name,changelog:$changelog,changelogType:"markdown",releaseType:$release,gameVersionNames:[$mc,$loader]}')"
+            echo "Uploading $filename ($loader / Minecraft $mc)"
+            response="$(curl --fail-with-body --silent --show-error \
+              -H "X-Api-Token: $CURSEFORGE_API_TOKEN" \
+              -F "metadata=$metadata" \
+              -F "file=@$jar" \
+              "https://minecraft.curseforge.com/api/projects/$CURSEFORGE_PROJECT_ID/upload-file")"
+            echo "$response" | jq -e '.id' >/dev/null
+            echo "Uploaded $filename successfully."
+          done

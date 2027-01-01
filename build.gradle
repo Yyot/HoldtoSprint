@@ -51,3 +51,19 @@ jar {
         rename { "${it}_${project.base.archivesName.get()}" }
     }
 }
+
+
+tasks.register("prepareVersionedSettingsScreen") {
+    doLast {
+        def mcVersion = project.findProperty("minecraft_version")?.toString() ?: "26.4"
+        def variant = mcVersion.startsWith("26.3") ? "26.3" : "26.4"
+        copy {
+            from("src/versioned/${variant}/SettingsScreen.java")
+            into("src/main/java/holdtosprint")
+        }
+    }
+}
+
+tasks.named("compileJava").configure {
+    dependsOn("prepareVersionedSettingsScreen")
+}

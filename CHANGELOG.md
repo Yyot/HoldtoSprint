@@ -1,3 +1,11 @@
+# Hold to Sprint 1.1.3
+
+## Fixes
+- Implemented continuous forward movement for Auto Run after the player releases W.
+- Auto Run now cancels immediately when A, S, or D is pressed.
+- Auto Run keeps reasserting forward input through wall collisions and failed auto-jumps, resuming movement when the obstacle clears. It releases its synthetic forward input when disabled, when a screen opens, or when the player becomes unavailable.
+- Applied the fix across Fabric, Forge, and NeoForge for Minecraft 26.3, 26.4, and 26.4.1.
+
 # Hold to Sprint 1.1.2
 
 ## Fixes
