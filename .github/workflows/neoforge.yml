@@ -8,6 +8,8 @@ on:
       - "neoforge-26.4.1/**"
       - "neoforge-26.3/**"
       - ".github/workflows/neoforge.yml"
+      - ".github/workflows/forge.yml"
+      - ".github/workflows/publish-modrinth.yml"
       - "gradlew"
       - "gradle/**"
   pull_request:
