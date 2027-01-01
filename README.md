@@ -1,6 +1,6 @@
 <div align="center">
 
-![Hold to Sprint](holdtosprint-pixel-icon.png)
+![Hold to Sprint](holdtosprint-modrinth-icon.png)
 
 # Hold to Sprint
 
