@@ -60,7 +60,7 @@ jobs:
           gh run download "$FABRIC_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/fabric
           gh run download "$FORGE_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/forge
           gh run download "$NEOFORGE_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/neoforge
-          count="$(find release-artifacts -type f -name '*.jar' | wc -l)"
+          count="$(find release-artifacts -type f -name '*.jar' ! -name '*-sources.jar' | wc -l)"
           echo "Found $count JAR files."
           [[ "$count" -eq 9 ]] || { echo "Expected exactly nine JARs; refusing to publish."; exit 1; }
 
@@ -84,7 +84,7 @@ jobs:
           EOF
           )"
 
-          for jar in $(find release-artifacts -type f -name '*.jar' | sort); do
+          for jar in $(find release-artifacts -type f -name '*.jar' ! -name '*-sources.jar' | sort); do
             filename="$(basename "$jar")"
             case "$jar" in
               *neoforge*|*NeoForge*) loader="NeoForge" ;;
