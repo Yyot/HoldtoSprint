@@ -100,11 +100,21 @@ jobs:
             esac
             metadata="$(jq -n --arg name "Hold to Sprint 1.1.3 - $loader - Minecraft $mc" --arg changelog "$changelog" --arg release "$RELEASE_TYPE" --arg mc "$mc" --arg loader "$loader" '{displayName:$name,changelog:$changelog,changelogType:"markdown",releaseType:$release,gameVersionNames:[$mc,$loader]}')"
             echo "Uploading $filename ($loader / Minecraft $mc)"
-            response="$(curl --fail-with-body --silent --show-error \
+            http_code="$(curl --silent --show-error \
+              -o upload-response.json -w '%{http_code}' \
               -H "X-Api-Token: $CURSEFORGE_API_TOKEN" \
-              -F "metadata=$metadata" \
+              --form-string "metadata=$metadata" \
               -F "file=@$jar" \
               "https://minecraft.curseforge.com/api/projects/$CURSEFORGE_PROJECT_ID/upload-file")"
-            echo "$response" | jq -e '.id' >/dev/null
-            echo "Uploaded $filename successfully."
+            if [[ "$http_code" -lt 200 || "$http_code" -ge 300 ]]; then
+              echo "CurseForge rejected $filename (HTTP $http_code):"
+              cat upload-response.json
+              exit 1
+            fi
+            if ! jq -e '.id' upload-response.json >/dev/null; then
+              echo "CurseForge returned no file ID for $filename:"
+              cat upload-response.json
+              exit 1
+            fi
+            echo "Uploaded $filename successfully: $(jq -r '.id' upload-response.json)"
           done
