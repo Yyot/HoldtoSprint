@@ -40,7 +40,11 @@ jobs:
               echo "No successful completed $workflow run found for $SOURCE_SHA"
               exit 1
             fi
-            echo "$workflow=$run_id" >> "$GITHUB_ENV"
+            case "$workflow" in
+              build.yml) echo "FABRIC_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+              forge.yml) echo "FORGE_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+              neoforge.yml) echo "NEOFORGE_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+            esac
           done
           echo "All three loader workflows have successful runs for $SOURCE_SHA."
 
@@ -50,9 +54,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-artifacts
-          gh run download "$build_yml" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/fabric
-          gh run download "$forge_yml" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/forge
-          gh run download "$neoforge_yml" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/neoforge
+          gh run download "$FABRIC_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/fabric
+          gh run download "$FORGE_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/forge
+          gh run download "$NEOFORGE_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir release-artifacts/neoforge
           count="$(find release-artifacts -type f -name '*.jar' | wc -l)"
           echo "Found $count JAR files."
           [[ "$count" -eq 9 ]] || { echo "Expected exactly nine JARs; refusing to publish."; exit 1; }
