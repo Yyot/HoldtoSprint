@@ -1,0 +1,132 @@
+name: Publish to Modrinth
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: "Full commit SHA with all nine successful builds"
+        required: true
+        type: string
+      release_type:
+        description: "Modrinth release channel"
+        required: true
+        default: release
+        type: choice
+        options:
+          - alpha
+          - beta
+          - release
+      changelog:
+        description: "Version changelog"
+        required: true
+        default: "Hold to Sprint update. Includes the current settings-screen and presentation refinements while preserving existing sprint behavior."
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  publish:
+    name: Verify builds and publish nine JARs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the exact source commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_sha }}
+
+      - name: Verify all three loader workflows succeeded for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "source_sha must be a full 40-character commit SHA"; exit 1; }
+
+          for workflow in build.yml forge.yml neoforge.yml; do
+            runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --commit "$SOURCE_SHA" --json databaseId,status,conclusion,headSha --limit 20)"
+            run_id="$(jq -r --arg sha "$SOURCE_SHA" '[.[] | select(.headSha == $sha and .status == "completed" and .conclusion == "success")] | sort_by(.databaseId) | last | .databaseId // empty' <<< "$runs")"
+            if [[ -z "$run_id" ]]; then
+              echo "No successful completed $workflow run found for $SOURCE_SHA"
+              exit 1
+            fi
+            case "$workflow" in
+              build.yml) echo "FABRIC_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+              forge.yml) echo "FORGE_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+              neoforge.yml) echo "NEOFORGE_RUN_ID=$run_id" >> "$GITHUB_ENV" ;;
+            esac
+          done
+          echo "All loader workflows succeeded for $SOURCE_SHA."
+
+      - name: Download and validate all nine build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for mc in 26.3 26.4 26.4.1; do
+            gh run download "$FABRIC_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "holdtosprint-fabric-$mc" --dir "artifacts/fabric/$mc"
+            gh run download "$FORGE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "holdtosprint-forge-$mc" --dir "artifacts/forge/$mc"
+            gh run download "$NEOFORGE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "holdtosprint-neoforge-$mc" --dir "artifacts/neoforge/$mc"
+          done
+
+          for loader in fabric forge neoforge; do
+            for mc in 26.3 26.4 26.4.1; do
+              dir="artifacts/$loader/$mc"
+              mapfile -t jars < <(find "$dir" -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | sort)
+              if [[ "${#jars[@]}" -ne 1 ]]; then
+                echo "Expected exactly one distributable JAR in $dir; found ${#jars[@]}"
+                exit 1
+              fi
+              echo "Validated ${jars[0]}"
+            done
+          done
+
+      - name: Publish all nine versions to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          PROJECT_ID: holdtosprint
+          RELEASE_TYPE: ${{ inputs.release_type }}
+          CHANGELOG: ${{ inputs.changelog }}
+        run: |
+          set -euo pipefail
+          [[ -n "$MODRINTH_TOKEN" ]] || { echo "Missing repository secret MODRINTH_TOKEN"; exit 1; }
+
+          mod_version="$(awk -F= '/^mod_version=/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' gradle.properties)"
+          [[ -n "$mod_version" ]] || { echo "Could not read mod_version from gradle.properties"; exit 1; }
+
+          for loader in fabric forge neoforge; do
+            for mc in 26.3 26.4 26.4.1; do
+              dir="artifacts/$loader/$mc"
+              jar="$(find "$dir" -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | head -n 1)"
+              version_number="${mod_version}-${loader}-${mc}"
+              version_title="Hold to Sprint ${mod_version} - ${loader^} - Minecraft ${mc}"
+
+              if [[ "$loader" == "fabric" ]]; then
+                dependencies='[{"project_id":"P7dR8mSH","dependency_type":"required"}]'
+              else
+                dependencies='[]'
+              fi
+
+              metadata="$(jq -n \
+                --arg project_id "$PROJECT_ID" \
+                --arg name "$version_title" \
+                --arg version_number "$version_number" \
+                --arg version_type "$RELEASE_TYPE" \
+                --arg changelog "$CHANGELOG" \
+                --arg loader "$loader" \
+                --arg mc "$mc" \
+                --argjson dependencies "$dependencies" \
+                '{project_id:$project_id,name:$name,version_number:$version_number,version_type:$version_type,changelog:$changelog,game_versions:[$mc],loaders:[$loader],dependencies:$dependencies,file_parts:["file"]}')"
+
+              echo "Publishing $version_title ($jar)"
+              response="$(curl --fail-with-body --silent --show-error \
+                -H "Authorization: $MODRINTH_TOKEN" \
+                -F "data=$metadata" \
+                -F "file=@$jar" \
+                https://api.modrinth.com/v2/version)"
+              echo "$response" | jq -e '.id' >/dev/null
+              echo "Published $version_number"
+            done
+          done
