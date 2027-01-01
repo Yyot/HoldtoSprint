@@ -98,7 +98,7 @@ jobs:
               *26.4*) mc="26.4" ;;
               *) echo "Cannot identify Minecraft version for $jar"; exit 1 ;;
             esac
-            metadata="$(jq -n --arg name "Hold to Sprint 1.1.3 - $loader - Minecraft $mc" --arg changelog "$changelog" --arg release "$RELEASE_TYPE" --arg mc "$mc" --arg loader "$loader" '{displayName:$name,changelog:$changelog,changelogType:"markdown",releaseType:$release,gameVersionNames:[$mc,$loader]}')"
+            metadata="$(jq -n --arg name "Hold to Sprint 1.1.3 - $loader - Minecraft $mc" --arg changelog "$changelog" --arg release "$RELEASE_TYPE" --arg mc "$mc" --arg loader "$loader" '{displayName:$name,changelog:$changelog,changelogType:"markdown",releaseType:$release,gameVersionNames:["Client",$mc,$loader]}')"
             echo "Uploading $filename ($loader / Minecraft $mc)"
             http_code="$(curl --silent --show-error \
               -o upload-response.json -w '%{http_code}' \
