@@ -3,7 +3,7 @@ package holdtosprint;
 import java.util.function.BooleanSupplier;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -90,11 +90,11 @@ final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         Component credit = Component.literal("Made by Yyot ©").withStyle(ChatFormatting.DARK_GRAY);
-        graphics.drawString(this.font, credit, this.width - this.font.width(credit) - 6,
-                this.height - 12, 0x505050, false);
+        graphics.text(this.font, credit, this.width - this.font.width(credit) - 6,
+                this.height - 12, 0xFF505050, false);
     }
 
     @Override
