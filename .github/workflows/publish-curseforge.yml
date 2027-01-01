@@ -87,9 +87,9 @@ jobs:
           for jar in $(find release-artifacts -type f -name '*.jar' | sort); do
             filename="$(basename "$jar")"
             case "$jar" in
+              *neoforge*|*NeoForge*) loader="NeoForge" ;;
               *fabric*|*Fabric*) loader="Fabric" ;;
               *forge*|*Forge*) loader="Forge" ;;
-              *neoforge*|*NeoForge*) loader="NeoForge" ;;
               *) echo "Cannot identify loader for $jar"; exit 1 ;;
             esac
             case "$filename $jar" in
