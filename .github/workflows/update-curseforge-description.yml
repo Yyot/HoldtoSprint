@@ -69,8 +69,15 @@ jobs:
           **Note:** Some servers restrict automatic movement. Check the server's rules before using Hold to Sprint.
           EOF
           jq -n --rawfile description description.md '{description: $description, descriptionType: "markdown"}' > metadata.json
-          curl --fail-with-body --silent --show-error \
+          http_code="$(curl --silent --show-error \
+            -o update-response.json -w '%{http_code}' \
             -X POST \
             -H "X-Api-Token: $CURSEFORGE_API_TOKEN" \
-            -F "metadata=@metadata.json;type=application/json" \
-            "https://minecraft.curseforge.com/api/projects/1876273/update-project"
+            --form-string "metadata=$(cat metadata.json)" \
+            "https://minecraft.curseforge.com/api/projects/1876273/update-project")"
+          if [[ "$http_code" -lt 200 || "$http_code" -ge 300 ]]; then
+            echo "CurseForge rejected the project description update (HTTP $http_code):"
+            cat update-response.json
+            exit 1
+          fi
+          cat update-response.json
