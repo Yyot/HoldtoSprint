@@ -27,7 +27,7 @@ final class SettingsScreen extends Screen {
     @Override
     protected void init() {
         buttonX = this.width / 2 - BUTTON_WIDTH / 2;
-        firstRowY = Math.max(30, this.height / 2 - 105);
+        firstRowY = Math.max(30, this.height / 2 - 102);
         Button header = Button.builder(
                 Component.literal("✦  HOLD TO SPRINT SETTINGS  ✦").withStyle(ChatFormatting.GOLD),
                 button -> { })
